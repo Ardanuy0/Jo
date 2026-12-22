@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jordi Ardanuy · del objeto al sistema</title>
+<meta name="description" content="Jordi Ardanuy, ingeniero en diseño industrial: diseña, investiga y facilita a tres escalas (objetos, espacios y sistemas). Diseño de producto, computacional, regenerativo y participativo, 2011–2026.">
+<meta property="og:title" content="Jordi Ardanuy · del objeto al sistema">
+<meta property="og:description" content="Diseño de producto, computacional, regenerativo y participativo: objetos, espacios y sistemas, 2011–2026.">
+<meta property="og:type" content="profile">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfb,#0f1915);--ink:light-dark(#14211c,#e6eee9);--t2:light-dark(#56635d,#a8b8b0);--line:light-dark(#dee4e0,#26352e);
+--sup:light-dark(#f0f4f1,#16231e);--acento:light-dark(#7da51c,#c6e65a);--noche:#0f1915;--noche2:#16231e;
+--fab:light-dark(#257de0,#338ced);--mat:light-dark(#f2a600,#d28e05);--fut:light-dark(#00b894,#00a888);--com:light-dark(#f47230,#e76624);
+--cab:56px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--cab)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--acento);text-decoration-thickness:2px;text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+.salto{position:absolute;left:-999px}.salto:focus{left:12px;top:12px;z-index:30;background:var(--bg);padding:8px 12px}
+
+/* cabecera fija, mínima */
+.cab{position:fixed;inset:0 0 auto;z-index:20;height:var(--cab);display:flex;align-items:center;gap:18px;padding:0 max(3vw,14px);
+ color:#e6eee9;background:rgb(15 25 21/.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgb(255 255 255/.06)}
+.cab b{font-size:16px;letter-spacing:.01em;margin-right:auto;white-space:nowrap}
+.cab nav{display:flex;gap:18px}
+.cab nav a{text-decoration:none;color:#b9cbc1;font-size:15px;padding:10px 0}
+.cab nav a[aria-current=true]{color:#fff;box-shadow:inset 0 -2px 0 var(--acento)}
+.peq{display:flex;gap:2px;border:1px solid rgb(255 255 255/.18);border-radius:6px;overflow:hidden}
+.peq button{background:none;border:0;color:#b9cbc1;min-width:40px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600}
+.peq button[aria-pressed=true]{background:#c6e65a;color:#14211c}
+#mueve{background:none;border:1px solid rgb(255 255 255/.18);border-radius:6px;color:#b9cbc1;min-height:38px;min-width:42px;padding:0 10px;cursor:pointer;font-size:16px;line-height:1}
+@media(max-width:700px){.cab nav{display:none}.cab{gap:10px}}
+
+/* portada: una pantalla con el título; al bajar aparece el mapa */
+.relato{background:var(--noche);color:#e6eee9;position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+.pasos{grid-area:1/1;position:relative;z-index:1;padding:0 max(5vw,18px);pointer-events:none}
+.paso{min-height:calc(100vh - var(--cab));min-height:calc(100svh - var(--cab));display:flex;flex-direction:column;justify-content:center;max-width:min(780px,92vw);pointer-events:auto}
+.paso .lead{max-width:46ch}
+.paso .caja{animation:sube .9s cubic-bezier(.3,.7,.2,1) both}
+@keyframes sube{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.paso .caja{animation:none}}
+.kick{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a8b8b0;margin:0 0 14px}
+h1{font-size:clamp(48px,7.4vw,132px);line-height:.95;letter-spacing:-.035em;font-weight:800;margin:0 0 26px}
+h1 em{white-space:nowrap;font-style:normal;background:linear-gradient(transparent 78%,#c6e65a 78%,#c6e65a 90%,transparent 90%)}
+.leyh{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:#e6eee9;margin:0 0 30px}.leyh span{display:inline-flex;gap:8px;align-items:center}.leyh i{width:22px;height:6px;border-radius:3px}
+.lead{font-size:clamp(18px,1.5vw,22px);color:#cfe0d6;max-width:34ch;margin:0 0 28px}
+.paso h2{font-size:clamp(30px,3.4vw,50px);line-height:1;letter-spacing:-.025em;margin:0 0 18px;font-weight:780}
+.paso p{color:#cfe0d6;font-size:19px;margin:0 0 18px}
+.num{font-size:14px;color:#a8b8b0;margin:0 0 14px}
+.num strong{color:#fff;font-size:15px}
+.tira{display:flex;gap:8px;flex-wrap:wrap}
+.tira button{all:unset;cursor:pointer;width:54px;height:54px;border-radius:50%;background:#16231e center/cover;box-shadow:0 0 0 3px var(--c,#2f5a48)}
+.tira button:focus-visible{outline:3px solid #c6e65a;outline-offset:4px}
+.baja{display:inline-flex;gap:10px;align-items:center;color:#e6eee9;text-decoration:none;border:1px solid rgb(255 255 255/.25);border-radius:30px;padding:10px 18px;font-size:16px}
+.baja:hover{border-color:#c6e65a}
+.marca{position:absolute;left:max(5vw,18px);bottom:28px;font-size:13px;color:#7d8c85;z-index:2}
+@media(max-width:820px){
+ .paso{max-width:none}
+ h1{font-size:48px}}
+
+/* explorar: un deslizador de tres posiciones */
+.explorar{padding:18px max(3vw,14px) 20px;border-top:1px solid var(--line)}
+.exhead{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;max-width:1500px;margin:0 auto 12px}
+.exhead h2{font-size:clamp(26px,2.6vw,36px);margin:0;letter-spacing:-.02em}
+.exhead p{margin:0;color:var(--t2);font-size:15px;max-width:52ch}
+.desl{--i:0;position:relative;width:min(420px,100%);padding-top:6px}
+.desl input{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;position:relative;z-index:2}
+.desl input::-webkit-slider-runnable-track{height:44px;background:none}
+.desl input::-moz-range-track{height:44px;background:none}
+.desl input::-webkit-slider-thumb{-webkit-appearance:none;width:33.33%;height:44px;opacity:0}
+.desl input::-moz-range-thumb{width:33%;height:44px;opacity:0;border:0}
+.desl .via{position:absolute;inset:6px 0 auto;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--sup);display:grid;grid-template-columns:repeat(3,1fr);pointer-events:none}
+.desl .via b{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--t2);position:relative;z-index:1;transition:color .3s}
+.desl .via b.on{color:#14211c}
+.desl .pomo{position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.33% - 6px);border-radius:20px;background:#c6e65a;transform:translateX(calc(var(--i) * (100% + 6px)));transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.desl input:focus-visible+.via{outline:3px solid var(--acento);outline-offset:3px}
+.vistas{position:relative;max-width:1500px;margin:0 auto;height:calc(100vh - var(--cab) - 130px);min-height:520px}
+.vista{position:absolute;inset:0;transition:opacity .45s,transform .45s;opacity:0;transform:scale(.985);pointer-events:none;visibility:hidden}
+.vista.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.vista iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
+#lista{overflow:auto;height:100%;padding-right:6px}
+.fila{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fila img,.fila .sin{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--sup);box-shadow:0 0 0 3px var(--c)}
+.fila h3{margin:0;font-size:17px;line-height:1.2}
+.fila .sub{color:var(--t2);font-size:14px}
+.fila .meta{font-size:13px;color:var(--t2);text-align:right;white-space:nowrap}
+.fila details{grid-column:2/4;font-size:15px}
+.fila summary{cursor:pointer;color:var(--t2);font-size:14px;min-height:28px}
+.fila details p{margin:6px 0;max-width:75ch}
+.especulativo{font-size:12px;border:1px solid var(--t2);border-radius:3px;padding:0 5px;margin-left:6px;color:var(--t2)}
+@media(max-width:820px){.vistas{height:auto;min-height:0}.vista{position:static;display:none}.vista.on{display:block}.vista iframe{height:90vh}#lista{height:auto}}
+
+/* CV */
+.cv{padding:72px max(5vw,18px) 40px;max-width:1300px;margin:0 auto}
+.cv h2{font-size:clamp(30px,3.4vw,48px);letter-spacing:-.025em;margin:0 0 8px}
+.cv>p{color:var(--t2);max-width:60ch}
+.eje{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:28px 0}
+.et{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 20px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+@media(min-width:820px){.et{grid-template-columns:360px minmax(0,1fr)}}
+.et b{font-size:16px}.et small{display:block;color:var(--t2);font-size:14px}
+.pista{position:relative;height:16px}
+.pista i{position:absolute;top:3px;height:10px;border-radius:5px;background:var(--acento)}
+.pista i.form{background:var(--t2);opacity:.55}
+.anos{display:flex;justify-content:space-between;font-size:13px;color:var(--t2)}
+@media(min-width:820px){.anos{margin-left:380px}}
+.claves{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--t2)}
+.claves span{display:inline-flex;gap:6px;align-items:center}.claves i{width:22px;height:8px;border-radius:4px;display:inline-block}
+.contacto{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.contacto a,.contacto span{border:1px solid var(--line);border-radius:30px;padding:10px 18px;text-decoration:none;font-size:16px}
+.pend{border-style:dashed!important;color:var(--t2)}
+footer{border-top:1px solid var(--line);padding:22px max(5vw,18px) 50px;font-size:14px;color:var(--t2)}
+footer p{max-width:90ch;margin:0 0 6px}
+
+/* galería: retícula con filtros */
+#gal{height:100%;overflow:auto;padding:2px 6px 30px 2px}
+.filtros{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.fr{display:flex;flex-wrap:wrap;gap:8px 26px}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fg>span{font-size:13px;color:var(--t2);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:5px 13px;min-height:36px;cursor:pointer;font-size:14px;display:inline-flex;gap:7px;align-items:center}
+.chip i{width:14px;height:6px;border-radius:3px}
+.fm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;flex:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cuenta{font-size:14px;color:var(--t2);margin:10px 0}
+.reti{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:26px 20px}
+.tar{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:6px}
+.tar .im{aspect-ratio:4/3;border-radius:6px;background:var(--sup) center/cover;border-top:5px solid var(--c);transition:transform .35s,box-shadow .35s}
+.tar:hover .im{transform:translateY(-3px);box-shadow:0 10px 24px rgb(0 0 0/.12)}
+.tar:focus-visible{outline:3px solid var(--acento);outline-offset:4px}
+.tar h3{margin:4px 0 0;font-size:17px;line-height:1.2}
+.tar .sub{color:var(--t2);font-size:14px;line-height:1.3}
+.tar .meta{font-size:13px;color:var(--t2)}
+.etq{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;border:1px solid var(--t2);color:var(--t2);border-radius:3px;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.tar .etq{align-self:flex-start;margin:2px 0 -2px}
+/* ventana de proyecto */
+dialog#ficha{border:0;padding:0;width:min(1180px,96vw);max-height:92vh;border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog#ficha::backdrop{background:rgb(8 14 12/.72);backdrop-filter:blur(3px)}
+dialog#ficha[open]{animation:entra .35s cubic-bezier(.3,.7,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.fi{display:grid;grid-template-columns:minmax(0,1fr);max-height:92vh;overflow:auto;position:relative}
+@media(min-width:900px){.fi{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);overflow:hidden;height:min(760px,92vh)}.gal2,.txt{overflow:auto}}
+.gal2{background:var(--sup);display:flex;flex-direction:column}
+.gal2 figure{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.gal2 img{width:100%;height:100%;max-height:70vh;object-fit:contain;display:block}
+.gal2 figcaption{font-size:12px;color:var(--t2);padding:6px 14px}
+.mini{display:flex;gap:6px;padding:8px 12px 12px;overflow-x:auto}
+.mini button{all:unset;cursor:pointer;flex:none;width:64px;height:48px;border-radius:4px;background:var(--bg) center/cover;opacity:.55}
+.mini button[aria-current=true]{opacity:1;outline:2px solid var(--acento);outline-offset:2px}
+.mini button:focus-visible{outline:3px solid var(--acento)}
+.txt{padding:26px 28px 30px}
+.txt .k{font-size:14px;color:var(--t2);margin:0 0 8px}
+.txt h2{font-size:clamp(26px,2.6vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;padding-right:130px}
+.txt .st{color:var(--t2);font-size:18px;margin:0 0 16px}
+.txt .cr{font-size:15px;margin:-6px 0 16px}
+.txt .ar{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:0 0 16px}
+.txt .ar span{display:inline-flex;gap:7px;align-items:center}.txt .ar i{width:22px;height:6px;border-radius:3px}
+.txt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px;margin:0 0 18px}
+.txt dt{color:var(--t2)}.txt dd{margin:0}
+.txt p.r{font-size:16.5px;line-height:1.6}
+.txt .con button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:2px;text-underline-offset:3px;margin-right:12px}
+.fnav{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:3}
+.redo{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:17px;line-height:1}
+.redo:hover{border-color:var(--ink)}
+.ia{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-right:6px}
+</style>
+</head>
+<body>
+<a class="salto" href="#proyectos" data-t="saltar">Saltar a los proyectos</a>
+<header class="cab">
+ <b>Jordi Ardanuy</b>
+ <nav aria-label="Secciones"><a href="#inicio" data-t="n_rec">Inicio</a><a href="#proyectos" data-t="n_pro">Proyectos</a><a href="#cv" data-t="n_cv">CV</a></nav>
+ <button id="mueve" aria-pressed="false" aria-label="Pausar movimiento" title="Pausar movimiento"><span aria-hidden="true">⏸︎</span></button>
+ <div class="peq" role="group" aria-label="Idioma · Language · Idioma"><button data-l="es">ES</button><button data-l="en">EN</button><button data-l="ca">CA</button></div>
+</header>
+
+<main>
+<div class="relato" id="inicio">
+ <div class="pasos" id="pasos"></div>
+ <p class="marca" data-t="marca">Textos provisionales · versión de trabajo</p>
+</div>
+
+<section class="explorar" id="proyectos" aria-labelledby="ex-t">
+ <div class="exhead">
+  <div><h2 id="ex-t" data-t="ex_t">Un mapa de lo que hago, distintas maneras de mirar</h2><p data-t="ex_p">Desliza para cambiar de vista.</p></div>
+  <div class="desl" id="desl">
+   <input type="range" id="vista" min="0" max="2" step="1" value="0" aria-label="Vista">
+   <div class="via" aria-hidden="true"><span class="pomo"></span><b data-t="v0">Micelio</b><b data-t="v1">Matriz</b><b data-t="v2">Galería</b></div>
+  </div>
+ </div>
+ <div class="vistas">
+  <div class="vista on" id="v0"><iframe id="m-explorar" title="Micelio de proyectos" loading="lazy"></iframe></div>
+  <div class="vista" id="v1"><iframe id="r-explorar" title="Matriz de proyectos" loading="lazy"></iframe></div>
+  <div class="vista" id="v2"><div id="gal"><div class="filtros" id="filtros"></div><p class="cuenta" id="cuenta" aria-live="polite"></p><div class="reti" id="reti"></div></div></div>
+ </div>
+</section>
+
+<section class="cv" id="cv" aria-labelledby="cv-t">
+ <h2 id="cv-t">CV</h2>
+ <p data-t="cv_p">Dónde he trabajado, enseñado y aprendido. Cada barra es una etapa; los proyectos de arriba cuelgan de ellas.</p>
+ <div class="claves" id="claves"></div>
+ <div class="eje" id="eje"></div>
+ <div class="anos" id="anos"></div>
+ <div class="contacto">
+  <span class="pend" data-t="cv_pdf">CV en PDF por audiencia · en preparación</span>
+  <span class="pend" data-t="cv_con">Contacto · por decidir</span>
+ </div>
+</section>
+</main>
+<dialog id="ficha" aria-labelledby="f-t"><div class="fi">
+ <div class="gal2"><figure><img id="f-img" alt=""><figcaption id="f-cap"></figcaption></figure><div class="mini" id="f-mini"></div></div>
+ <div class="txt" id="f-txt"></div>
+ <div class="fnav"><button id="f-ant" class="redo">←</button><button id="f-sig" class="redo">→</button><button id="f-x" class="redo">×</button></div>
+</div></dialog>
+<footer><p data-t="pie">Hecho a mano con HTML, sin seguimiento ni cookies. El micelio usa p5.js y d3 desde cdnjs; sin fuentes externas. Lo marcado como especulativo o «IA» no es obra construida.</p><p id="eco"></p></footer>
+
+<script src="lentes/micelio/hongo.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L='es';try{L=localStorage.getItem('pf-idioma')||(navigator.language||'es').slice(0,2)}catch(e){}
+if(!['es','en','ca'].includes(L))L='es';
+const tx=o=>o==null?'':typeof o==='string'?o:(o[L]||o.es||'');
+
+// textos cortos en los tres idiomas (provisionales)
+const T={
+ saltar:{es:'Saltar a los proyectos',en:'Skip to projects',ca:'Salta als projectes'},
+ n_rec:{es:'Inicio',en:'Home',ca:'Inici'},n_pro:{es:'Proyectos',en:'Projects',ca:'Projectes'},n_cv:{es:'CV',en:'CV',ca:'CV'},
+ pausar:{es:'Pausar movimiento',en:'Pause motion',ca:'Atura el moviment'},seguir:{es:'Reanudar movimiento',en:'Resume motion',ca:'Reprèn el moviment'},
+ marca:{es:'Textos provisionales · versión de trabajo',en:'Provisional texts · work in progress',ca:'Textos provisionals · versió de treball'},
+ ex_t:{es:'Un mapa de lo que hago, distintas maneras de mirar',en:'A map of what I do, different ways of seeing',ca:'Un mapa del que faig, diferents maneres de mirar'},
+ ex_p:{es:'Desliza para cambiar de vista.',en:'Slide to switch views.',ca:'Llisca per canviar de vista.'},
+ v0:{es:'Micelio',en:'Mycelium',ca:'Miceli'},v1:{es:'Matriz',en:'Matrix',ca:'Matriu'},v2:{es:'Galería',en:'Gallery',ca:'Galeria'},
+ todo:{es:'Todo',en:'All',ca:'Tot'},area:{es:'Diseño',en:'Design',ca:'Disseny'},escala:{es:'Escala',en:'Scale',ca:'Escala'},manera:{es:'Manera',en:'Mode',ca:'Manera'},
+ cerrar:{es:'Cerrar',en:'Close',ca:'Tanca'},ant:{es:'Proyecto anterior',en:'Previous project',ca:'Projecte anterior'},sig:{es:'Proyecto siguiente',en:'Next project',ca:'Projecte següent'},
+ conecta:{es:'Conecta con',en:'Connects with',ca:'Connecta amb'},sinimg:{es:'Aún sin imagen: dibujo generado a partir del proyecto.',en:'No image yet: drawing generated from the project.',ca:'Encara sense imatge: dibuix generat a partir del projecte.'},
+ horiz:{es:'Horizonte',en:'Horizon',ca:'Horitzó'},
+ cv_p:{es:'Dónde he trabajado, enseñado y aprendido. Cada barra es una etapa; los proyectos cuelgan de ellas.',en:'Where I have worked, taught and learned. Each bar is a stage; the projects hang from them.',ca:'On he treballat, ensenyat i après. Cada barra és una etapa; els projectes en pengen.'},
+ cv_pdf:{es:'CV en PDF por audiencia · en preparación',en:'CV as PDF by audience · in preparation',ca:'CV en PDF per audiència · en preparació'},
+ cv_con:{es:'Contacto · por decidir',en:'Contact · to be decided',ca:'Contacte · per decidir'},
+ pie:{es:'HTML propio, sin compilación, sin seguimiento ni cookies. El micelio usa p5.js y d3 desde cdnjs; sin fuentes externas. Lo marcado como especulativo o «IA» no es obra construida.',en:'Custom HTML, no build step, no tracking or cookies. The mycelium uses p5.js and d3 from cdnjs; no external fonts. Anything marked speculative or “AI” is not built work.',ca:'HTML propi, sense compilació, sense seguiment ni galetes. El miceli fa servir p5.js i d3 des de cdnjs; sense fonts externes. El que està marcat com a especulatiu o «IA» no és obra construïda.'},
+ proyectos:{es:'proyectos',en:'projects',ca:'projectes'},resumen:{es:'Resumen',en:'Summary',ca:'Resum'},
+ baja:{es:'Ver el recorrido',en:'See the journey',ca:'Veure el recorregut'},explora:{es:'Explorar los proyectos',en:'Explore the projects',ca:'Explorar els projectes'},
+ form:{es:'Formación',en:'Education',ca:'Formació'},doc:{es:'Docencia',en:'Teaching',ca:'Docència'},trab:{es:'Trabajo',en:'Work',ca:'Feina'},
+ esp:{es:'especulativo',en:'speculative',ca:'especulatiu'},docente:{es:'Docencia',en:'Teaching',ca:'Docència'},creditos:{es:'Con',en:'With',ca:'Amb'},imagen:{es:'imagen',en:'image',ca:'imatge'},etapas:{es:'etapas',en:'stages',ca:'etapes'},hoy:{es:'hoy',en:'today',ca:'avui'}
+};
+const t=k=>tx(T[k]);
+
+// el relato: cinco pasos; cada uno resalta en el micelio los proyectos que cumplen su filtro (calculado de los datos)
+const PROD=['producto','producto-servicio','material'],SIS=['sistema','territorio','planeta'];
+const FAC=['facilitar','ensenar','conectar','emprender'];
+const PASOS=[
+ {inicio:true,
+  h:{es:'Del objeto <em>al sistema</em>.',en:'From object <em>to system</em>.',ca:'De l’objecte <em>al sistema</em>.'},
+  p:{es:'¿Qué cambia cuando el diseño deja de preguntarse cómo se hace un objeto y empieza a preguntarse para qué y para quién? Jordi Ardanuy, ingeniero en diseño industrial, diseña, investiga y facilita a tres escalas: objetos, espacios y sistemas.',
+     en:'What changes when design stops asking how an object is made and starts asking what it is for, and for whom? Jordi Ardanuy, an industrial design engineer, designs, researches and facilitates at three scales: objects, spaces and systems.',
+     ca:'Què canvia quan el disseny deixa de preguntar-se com es fa un objecte i comença a preguntar-se per a què i per a qui? Jordi Ardanuy, enginyer en disseny industrial, dissenya, investiga i facilita a tres escales: objectes, espais i sistemes.'},
+  f:null},
+ {h:{es:'Empecé haciendo objetos',en:'I started by making objects',ca:'Vaig començar fent objectes'},
+  p:{es:'Un paramotor eléctrico, muebles de madera flexible, piezas impresas en 3D. Aprender la materia con las manos, en el taller y en la fábrica.',
+     en:'An electric paramotor, flexible wooden furniture, 3D-printed parts. Learning material by hand, in the workshop and the factory.',
+     ca:'Un paramotor elèctric, mobles de fusta flexible, peces impreses en 3D. Aprendre la matèria amb les mans, al taller i a la fàbrica.'},
+  f:p=>PROD.includes(p.escala)&&p.inicio<=2018},
+ {h:{es:'El código como herramienta',en:'Code as a tool',ca:'El codi com a eina'},
+  p:{es:'Modelado paramétrico, optimización topológica e impresión 3D para la industria, en Shapeways y en ADDA. Y enseñarlo en la UPC y en Elisava.',
+     en:'Parametric modelling, topology optimisation and 3D printing for industry, at Shapeways and ADDA. And teaching it at UPC and Elisava.',
+     ca:'Modelatge paramètric, optimització topològica i impressió 3D per a la indústria, a Shapeways i a ADDA. I ensenyar-ho a la UPC i a Elisava.'},
+  f:p=>p.inicio>=2017&&p.inicio<=2023&&(p.temas||[]).some(x=>x==='fabricacion-digital'||x==='modelado-computacional')},
+ {h:{es:'Del objeto al lugar y a la gente',en:'From object to place and people',ca:'De l’objecte al lloc i a la gent'},
+  p:{es:'Una plataforma abierta para fabricar muebles en el barrio, el FabLab de la universidad, talleres y clases donde se diseña con otros.',
+     en:'An open platform to make furniture in the neighbourhood, the university FabLab, workshops and classes where design happens with others.',
+     ca:'Una plataforma oberta per fabricar mobles al barri, el FabLab de la universitat, tallers i classes on es dissenya amb altres.'},
+  f:p=>p.escala==='espacio-comunidad'||FAC.includes((p.modo||[])[0])},
+ {h:{es:'Hoy: sistemas y futuros',en:'Today: systems and futures',ca:'Avui: sistemes i futurs'},
+  p:{es:'Propuestas para que una cantera vuelva a ser paisaje, un modelo de ciudad para Godella, cartas para imaginar futuros.',
+     en:'Proposals for a quarry to become landscape again, a city model for Godella, cards to imagine futures.',
+     ca:'Propostes perquè una pedrera torni a ser paisatge, un model de ciutat per a Godella, cartes per imaginar futurs.'},
+  f:p=>SIS.includes(p.escala)},
+ {fin:true,
+  h:{es:'Una sola red',en:'One single network',ca:'Una sola xarxa'},
+  p:{es:'Cada proyecto aparece una vez. Recórrelos como micelio, como matriz o como galería.',
+     en:'Each project appears once. Browse them as mycelium, as a matrix or as a gallery.',
+     ca:'Cada projecte hi apareix un cop. Recorre’ls com a miceli, com a matriu o com a galeria.'},
+  f:null}];
+
+// áreas (usuario 2026-12-21): «Diseño» + adjetivo, en este orden (del objeto al sistema). La docencia no es área: es una manera (columna Facilitar)
+const RAMAS=[{id:'mat',nombre:{es:'Diseño de producto',en:'Product design',ca:'Disseny de producte'},n:{es:'de producto',en:'product',ca:'de producte'},temas:['producto-ecodiseno','arte-escultura']},
+ {id:'fab',nombre:{es:'Diseño computacional',en:'Computational design',ca:'Disseny computacional'},n:{es:'computacional',en:'computational',ca:'computacional'},temas:['fabricacion-digital','modelado-computacional']},
+ {id:'fut',nombre:{es:'Diseño regenerativo',en:'Regenerative design',ca:'Disseny regeneratiu'},n:{es:'regenerativo',en:'regenerative',ca:'regeneratiu'},temas:['sistemas-futuros-regenerativo','economia-circular']},
+ {id:'com',nombre:{es:'Diseño participativo',en:'Participatory design',ca:'Disseny participatiu'},n:{es:'participativo',en:'participatory',ca:'participatiu'},temas:['cocreacion-comunidad','emprender-conectar']}];
+const rama=p=>RAMAS.find(r=>r.temas.includes((p.temas||[])[0]))||RAMAS[0];
+const IMG=new Set();let P=[],E=[],V={};
+
+const LENTES='lentes/';
+const enviar=(fr,m)=>{try{fr.contentWindow.postMessage(m,location.origin)}catch(e){}};
+
+function pintaPasos(){
+ const s=PASOS[0];
+ $('pasos').innerHTML=`<section class="paso" id="p0"><div class="caja"><h1>${s.h[L]}</h1><p class="lead">${s.p[L]}</p><p class="leyh"><b>${t('area')}</b>${RAMAS.map(r=>`<span><i style="background:var(--${r.id})"></i>${esc(tx(r.n))}</span>`).join('')}</p><a class="baja" href="#proyectos">${t('explora')} ↓</a></div></section>`;
+}
+
+// movimiento: se pausa con el botón o cuando cada micelio no está a la vista
+let pausa=RM;try{pausa=RM||localStorage.getItem('pf-pausa')==='1'}catch(e){}
+const visto={explorar:false};
+function mueve(){
+ enviar($('m-explorar'),{tipo:'mueve',v:!pausa&&visto.explorar&&vista===0});
+ const b=$('mueve'),et=t(pausa?'seguir':'pausar');b.setAttribute('aria-pressed',pausa);b.setAttribute('aria-label',et);b.title=et;b.querySelector('span').textContent=pausa?'▶\uFE0E':'⏸\uFE0E';
+}
+if(RM)$('mueve').hidden=true;
+$('mueve').onclick=()=>{pausa=!pausa;try{localStorage.setItem('pf-pausa',pausa?'1':'0')}catch(e){}mueve()};
+new IntersectionObserver(es=>{visto.explorar=es[0].isIntersecting;
+ if(visto.explorar&&!$('m-explorar').src){$('m-explorar').src=LENTES+'micelio/?modo=explorar';$('r-explorar').src=LENTES+'rejilla/?modo=explorar'}
+ mueve()},{rootMargin:'200px'}).observe($('proyectos'));
+['m-explorar'].forEach(id=>$(id).addEventListener('load',()=>setTimeout(mueve,300)));
+
+// deslizador de tres posiciones
+let vista=0;
+function ponVista(v,usuario){
+ vista=v;$('vista').value=v;$('desl').style.setProperty('--i',v);
+ $('vista').setAttribute('aria-valuetext',t('v'+v));
+ document.querySelectorAll('.via b').forEach((b,j)=>b.classList.toggle('on',j===v));
+ document.querySelectorAll('.vista').forEach((d,j)=>{d.classList.toggle('on',j===v);d.inert=j!==v});
+ if(usuario)try{history.replaceState(null,'','#'+['micelio','matriz','galeria'][v])}catch(e){}
+ mueve();
+}
+$('vista').addEventListener('input',e=>ponVista(+e.target.value,true));
+document.querySelectorAll('.via b').forEach((b,j)=>{b.style.pointerEvents='auto';b.style.cursor='pointer';b.onclick=()=>ponVista(j,true)});
+function abrir(id){
+ ponVista(0);document.getElementById('proyectos').scrollIntoView({behavior:RM?'auto':'smooth'});
+ const fr=$('m-explorar');if(!fr.src){fr.src=LENTES+'micelio/?modo=explorar';$('r-explorar').src=LENTES+'rejilla/?modo=explorar'}
+ const ir=()=>enviar(fr,{tipo:'abrir',id});setTimeout(ir,900);setTimeout(ir,3000);
+}
+
+// imagen de reserva: el mismo dibujo de hifas que usan las lentes
+const HON={};const color=v=>{const c=document.createElement('i');c.style.color=`var(--${v})`;document.body.append(c);const r=getComputedStyle(c).color;c.remove();return r};
+function reserva(p){if(!window.hongo)return '';const k=p.id;if(!HON[k])HON[k]=hongo(p.id,color(rama(p).id),color('sup'),900).toDataURL('image/webp',.9);return HON[k]}
+// galería: retícula con imagen grande y filtros (área, escala, manera de trabajar)
+const ESC3=[{id:'producto',n:{es:'Producto',en:'Product',ca:'Producte'},e:PROD},{id:'espacio',n:{es:'Espacio',en:'Space',ca:'Espai'},e:['espacio-comunidad']},{id:'sistema',n:{es:'Sistema',en:'System',ca:'Sistema'},e:SIS}];
+const MAN3=[{id:'disenar',f:'circulo',n:{es:'Diseñar',en:'Design',ca:'Dissenyar'},m:['disenar','modelar','fabricar']},{id:'investigar',f:'cuadrado',n:{es:'Investigar',en:'Research',ca:'Investigar'},m:['investigar']},{id:'facilitar',f:'rombo',n:{es:'Facilitar',en:'Facilitate',ca:'Facilitar'},m:FAC}];
+const FIL={area:null,escala:null,manera:null};
+const pasa=p=>(!FIL.area||rama(p).id===FIL.area)&&(!FIL.escala||ESC3.find(x=>x.id===FIL.escala).e.includes(p.escala))&&(!FIL.manera||MAN3.find(x=>x.id===FIL.manera).m.includes((p.modo||[])[0]));
+const ordenados=()=>[...P].sort((a,b)=>b.inicio-a.inicio||tx(a.titulo).localeCompare(tx(b.titulo)));
+// actividad docente (ejercicios de clase, talleres para alumnado): se etiqueta para no leerse como proyecto propio
+const ICO=f=>`<svg class="fm" viewBox="0 0 16 16" aria-hidden="true">${f==='cuadrado'?'<rect x="2.5" y="2.5" width="11" height="11"/>':f==='rombo'?'<path d="M8 1 15 8 8 15 1 8Z"/>':'<circle cx="8" cy="8" r="6"/>'}</svg>`;
+const docente=p=>p.clase==='docencia'||(p.clase==='taller'&&(p.modo||[])[0]==='ensenar');
+function pintaGaleria(){
+ const g=(k,ops,et)=>`<div class="fg" role="group" aria-label="${t(k)}"><span>${t(k)}</span><button class="chip" data-g="${k}" data-v="" aria-pressed="${!FIL[k]}">${t('todo')}</button>${ops.map(o=>`<button class="chip" data-g="${k}" data-v="${o.id}" aria-pressed="${FIL[k]===o.id}">${et?`<i style="background:var(--${o.id})"></i>`:''}${o.f?ICO(o.f):''}${esc(tx(o.n||o.nombre))}</button>`).join('')}</div>`;
+ $('filtros').innerHTML=`<div class="fr">${g('area',RAMAS,true)}</div><div class="fr">${g('escala',ESC3)}${g('manera',MAN3)}</div>`;
+ const ps=ordenados().filter(pasa);
+ $('cuenta').textContent=`${ps.length} ${t('proyectos')}`;
+ $('reti').innerHTML=ps.map(p=>`<button class="tar${p.horizonte==='especulativo'?' esp':''}" data-id="${p.id}" style="--c:var(--${rama(p).id})">
+  <span class="im" style="background-image:url(${IMG.has(p.id)?`${LENTES}micelio/img/${p.id}-g.webp`:reserva(p)})"></span>
+  ${docente(p)?`<span class="etq">${t('docente')}</span>`:''}<h3>${esc(tx(p.titulo))}</h3><span class="sub">${esc(tx(p.subtitulo))}</span>
+  <span class="meta">${p.inicio}${p.fin&&p.fin!==p.inicio?'–'+p.fin:''} · ${esc(tx(rama(p).nombre))}${p.horizonte==='especulativo'?' · '+t('esp'):''}</span></button>`).join('');
+}
+$('filtros').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;FIL[b.dataset.g]=b.dataset.v||null;pintaGaleria();const n=$('filtros').querySelector(`[data-g="${b.dataset.g}"][data-v="${b.dataset.v}"]`);n&&n.focus()});
+$('reti').addEventListener('click',e=>{const b=e.target.closest('.tar');if(b)ficha(b.dataset.id,b)});
+
+// ventana de proyecto: la misma para el micelio, la matriz, la galería y el relato
+let fAct=null,fVuelta=null,fImg=0;
+function ficha(id,origen){
+ const p=P.find(x=>x.id===id);if(!p)return;fAct=id;if(origen)fVuelta=origen;fImg=0;
+ const et=E.find(e=>e.id===p.etapa),ar=[rama(p),...new Set((p.temas||[]).slice(1).map(x=>RAMAS.find(r=>r.temas.includes(x))).filter(Boolean))].filter((r,i,a)=>a.indexOf(r)===i);
+ const vv=(k,x)=>V[k]&&V[k][x]?tx(V[k][x]):x;
+ const rel=[...(p.deriva_de||[]),...(p.alimenta||[])].map(i=>P.find(x=>x.id===i)).filter(Boolean);
+ $('f-txt').innerHTML=`<p class="k">${docente(p)?`<span class="etq">${t('docente')}</span>`:''}${p.inicio}${p.fin&&p.fin!==p.inicio?'–'+p.fin:''}${et?' · '+esc((et.organizaciones||[])[0]||tx(et.titulo)):''}</p>
+  <h2 id="f-t">${esc(tx(p.titulo))}</h2><p class="st">${esc(tx(p.subtitulo))}</p>${(p.creditos||[]).length?`<p class="cr">${t('creditos')}: ${p.creditos.map(esc).join(' · ')}</p>`:''}
+  <div class="ar">${ar.map(r=>`<span><i style="background:var(--${r.id})"></i>${esc(tx(r.nombre))}</span>`).join('')}</div>
+  <dl><dt>${t('escala')}</dt><dd>${esc(vv('escala',p.escala))}</dd><dt>${t('manera')}</dt><dd>${(p.modo||[]).map(m=>esc(vv('modo',m))).join(', ')}</dd><dt>${t('horiz')}</dt><dd>${esc(vv('horizonte',p.horizonte))}</dd></dl>
+  ${p.resumen?`<p class="r">${esc(tx(p.resumen))}</p>`:''}
+  ${rel.length?`<p class="con">${t('conecta')}: ${rel.map(r=>`<button data-id="${r.id}">${esc(tx(r.titulo))}</button>`).join('')}</p>`:''}`;
+ $('f-txt').querySelectorAll('.con button').forEach(b=>b.onclick=()=>ficha(b.dataset.id));
+ imagenes(p);
+ const d=$('ficha');if(!d.open)d.showModal();$('f-x').focus();
+}
+function imagenes(p){
+ const ms=(p.medios||[]);
+ if(!ms.length){$('f-img').src=IMG.has(p.id)?`${LENTES}micelio/img/${p.id}-g.webp`:reserva(p);$('f-img').alt=IMG.has(p.id)?tx(p.titulo):'';$('f-cap').textContent=IMG.has(p.id)?'':t('sinimg');$('f-mini').innerHTML='';return}
+ const m=ms[fImg];$('f-img').src='medios/'+m.archivo;$('f-img').alt=tx(m.alt)||m.nota||`${tx(p.titulo)} · ${t('imagen')} ${fImg+1}/${ms.length}`;
+ const ia=/IA/.test(m.nota||'');
+ $('f-cap').innerHTML=`${ia?'<span class="ia">IA</span>':''}${esc(m.nota?m.nota+' · ':'')}${esc(m.autor||'')}`;
+ $('f-mini').innerHTML=ms.length>1?ms.map((x,i)=>`<button style="background-image:url(medios/${x.archivo})" aria-label="${i+1} / ${ms.length}" aria-current="${i===fImg}" data-i="${i}"></button>`).join(''):'';
+ $('f-mini').querySelectorAll('button').forEach(b=>b.onclick=()=>{fImg=+b.dataset.i;imagenes(p)});
+}
+const paso=d=>{const o=ordenados(),i=o.findIndex(p=>p.id===fAct);ficha(o[(i+d+o.length)%o.length].id)};
+$('f-ant').onclick=()=>paso(-1);$('f-sig').onclick=()=>paso(1);$('f-x').onclick=()=>$('ficha').close();
+$('ficha').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!e.target.closest('.mini'))paso(-1);if(e.key==='ArrowRight'&&!e.target.closest('.mini'))paso(1)});
+$('ficha').addEventListener('click',e=>{if(e.target===$('ficha'))$('ficha').close()});
+$('ficha').addEventListener('close',()=>{fAct=null;if(fVuelta&&fVuelta.isConnected)fVuelta.focus();fVuelta=null});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.tipo==='ficha')ficha(m.id)});
+
+// CV: etapas en el tiempo
+function pintaCV(){
+ const a0=2008,a1=2026,pc=a=>(a-a0)/(a1-a0+1)*100;
+ const cls=e=>e.clase_etapa==='formacion'?'form':'';  // trabajo (empleo, fundación, docencia) en lima; formación en gris
+ $('eje').innerHTML=[...E].sort((a,b)=>a.inicio-b.inicio).map(e=>{const f=e.fin||a1;
+  return `<div class="et"><div><b>${esc(tx(e.titulo))}</b><small>${e.inicio}–${e.fin?e.fin:t('hoy')}</small></div>
+  <div class="pista" aria-hidden="true"><i class="${cls(e)}" style="left:${pc(e.inicio)}%;width:${Math.max(1.5,pc(f+1)-pc(e.inicio))}%"></i></div></div>`}).join('');
+ $('anos').innerHTML=[2008,2012,2016,2020,2024,2026].map(a=>`<span>${a}</span>`).join('');
+ $('claves').innerHTML=`<span><i style="background:var(--acento)"></i>${t('trab')}</span><span><i style="background:var(--t2);opacity:.55"></i>${t('form')}</span>`;
+}
+
+function textos(){
+ document.documentElement.lang=L;
+ document.querySelectorAll('[data-t]').forEach(n=>{const k=n.dataset.t;if(T[k])n.textContent=t(k)});
+ document.querySelectorAll('.peq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ if(typeof mueve==='function')try{mueve()}catch(e){}
+ $('vista').setAttribute('aria-label',{es:'Vista',en:'View',ca:'Vista'}[L]);
+ $('f-ant').setAttribute('aria-label',t('ant'));$('f-sig').setAttribute('aria-label',t('sig'));$('f-x').setAttribute('aria-label',t('cerrar'));
+ if(P.length){pintaPasos();pintaGaleria();pintaCV()}
+ ponVista(vista);
+}
+document.querySelectorAll('.peq button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('pf-idioma',L)}catch(e){}textos()});
+
+// datos: el mismo archivo que leen las lentes
+Promise.all([fetch('datos/portfolio.json').then(r=>r.json()),fetch(LENTES+'micelio/datos.json').then(r=>r.json()).catch(()=>null)]).then(([d,dl])=>{
+ V=d.vocabulario||{};
+ P=d.fichas.filter(f=>f.tipo==='proyecto');E=d.fichas.filter(f=>f.tipo==='etapa');
+ const lp=dl&&(dl.proyectos||dl.fichas)||[];lp.forEach(p=>{if(p.img)IMG.add(p.id)});
+ const h=location.hash.slice(1),v=['micelio','matriz','galeria'].indexOf(h);if(v>=0)vista=v;
+ textos();
+ const ld=document.createElement('script');ld.type='application/ld+json';
+ const yo={'@type':'Person','@id':'#jordi','name':'Jordi Ardanuy','jobTitle':'Ingeniero en diseño industrial',knowsAbout:RAMAS.map(r=>r.nombre.es)};
+ ld.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[yo,...P.map(p=>({'@type':'CreativeWork','name':tx(p.titulo),'description':tx(p.resumen)||undefined,'dateCreated':String(p.inicio),'creator':{'@id':'#jordi'},'image':p.medios&&p.medios[0]?'medios/'+p.medios[0].archivo:undefined}))]});
+ document.head.appendChild(ld);
+ $('eco').textContent=`${P.length} ${t('proyectos')} · ${E.length} ${t('etapas')} · ${d.generado||''}`;
+}).catch(e=>{$('pasos').innerHTML='<p style="padding:120px 20px">No se han podido cargar los datos.</p>';console.error(e)});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz de proyectos</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfb,#0f1915);--ink:light-dark(#14211c,#e6eee9);--t2:light-dark(#56635d,#a8b8b0);--line:light-dark(#dee4e0,#26352e);
+--sup:light-dark(#f0f4f1,#16231e);--acento:light-dark(#7da51c,#c6e65a);--fondo:#1e4a39;--foco:light-dark(#1e4a39,#c6e65a);
+--fab:light-dark(#257de0,#338ced);--mat:light-dark(#f2a600,#d28e05);--fut:light-dark(#00b894,#00a888);--com:light-dark(#f47230,#e76624);
+--foto:light-dark(none,brightness(.86))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.in{max-width:1400px;margin:0 auto;padding:0 max(3vw,14px)}
+header{background:var(--fondo);color:#fff;padding:14px 0 12px}
+header p{color:#cfe0d6;max-width:90ch;margin:.3em 0 0}
+h1{font-size:clamp(26px,3.2vw,38px);margin:0;line-height:1.05}
+.barra{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:14px 0 4px;font-size:14px}
+.barra span{display:inline-flex;gap:6px;align-items:center}.barra i{width:22px;height:5px;border-radius:3px}
+.pista{font-size:14px;color:var(--t2);margin:2px 0 12px}
+.escena{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start;margin-top:8px}
+@media(min-width:1000px){header,.barra,.pista{display:none}.escena{grid-template-columns:minmax(0,1fr) 320px}.rj .t b,.rj .t small{display:none}.rj .c{gap:8px;padding:8px}}
+.tit{font-size:30px;margin:6px 0 4px;line-height:1.05}
+.abajo{font-size:13px;color:var(--t2);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.leyr{display:grid;gap:8px;margin:12px 0}.leyr span{display:flex;gap:10px;align-items:center}.leyr i{width:26px;height:6px;border-radius:3px;flex:none}
+/* rejilla (escritorio) */
+.rj{display:grid;grid-template-columns:130px var(--cols);position:relative}
+.rj>*{border-bottom:1px solid var(--line)}
+.vb{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 10px 8px;border-bottom:2px solid var(--ink)}
+.vb strong{display:block;font-size:20px;line-height:1.1;font-weight:650}
+.vb span,.vb em{font-size:13px;color:var(--t2);font-style:normal}
+.esq{border-bottom:2px solid var(--ink);display:flex;align-items:flex-end;padding:0 10px 8px 26px;font-size:13px;color:var(--t2);position:relative}
+.es{padding:10px 12px 10px 26px;position:relative;display:flex;align-items:center;line-height:1.1;font-weight:650;font-size:20px}
+.es small{display:block;font-size:12px;font-weight:400;color:var(--t2);margin-top:4px}
+.es::before,.esq::before{content:"";position:absolute;left:8px;top:0;bottom:0;border-left:2px solid var(--ink)}
+.es.ult::after{content:"";position:absolute;left:3px;bottom:2px;width:10px;height:10px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
+.es.cero{color:var(--t2);font-weight:400}
+.c{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;padding:12px 10px;border-left:1px solid var(--line)}
+.fila0>*{padding-top:6px;padding-bottom:6px;min-height:0}
+.hueco{font-size:13px;color:var(--t2);font-style:italic;align-self:center}
+/* tarjeta */
+.t{width:var(--t,100px);border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.t .im{display:block;width:var(--t,100px);height:var(--t,100px);border-radius:4px;background:var(--sup) center/cover;border-top:5px solid var(--rama);filter:var(--foto)}
+.t b{display:block;font-size:13px;line-height:1.2;font-weight:600;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t small{font-size:12px;color:var(--t2)}
+.foco .t:not(.on){opacity:.3}
+.t:focus-visible{outline:none}
+.t:focus-visible .im,.t.on .im{outline:3px solid var(--foco);outline-offset:3px}
+/* móvil: acordeón por verbo */
+#movil{display:none}
+#movil details{border-top:1px solid var(--line)}
+#movil summary{font-size:19px;font-weight:650;padding:12px 0;cursor:pointer;min-height:44px}
+#movil summary span{font-size:13px;font-weight:400;color:var(--t2)}
+#movil h3{font-size:14px;color:var(--t2);font-weight:600;margin:6px 0}
+#movil .c{border:0;padding:0 0 12px}
+@media(max-width:720px){.rj{display:none}#movil{display:block}}
+#panel{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--bg);border-left:3px solid var(--acento);padding:4px 4px 20px 18px;font-size:15px}
+@media(max-width:999px){#panel{position:fixed;right:0;top:0;bottom:0;max-height:none;width:min(380px,92vw);box-shadow:-8px 0 30px rgb(0 0 0/.18);padding:18px 20px 30px;z-index:5}#panel.vacio{display:none}}
+#cerrar{float:right;font:inherit;font-size:22px;line-height:1;width:42px;height:42px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin:0 0 8px 8px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+#panel h3{margin:0;font-size:21px;line-height:1.15}
+#panel img{width:100%;display:block;margin:10px 0;border-radius:4px;background:var(--sup);filter:var(--foto)}
+.nota{font-size:13px;color:var(--t2)}
+section{margin:26px 0}
+footer{border-top:1px solid var(--line);padding:16px 0 40px;font-size:14px;color:var(--t2)}
+[hidden]{display:none!important}
+#tinta{display:none}
+/* incrustada en la web: ?modo=explorar */
+.incr header,.incr .barra,.incr .pista,.incr main section,.incr footer,.incr .tit,.incr .tit+.nota,.incr .abajo{display:none!important}
+.incr main.in{max-width:none}
+.fm{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;vertical-align:-2px;margin-right:7px}
+</style>
+<script>{const q=new URLSearchParams(location.search),t=q.get('tema');
+if(q.get('modo')==='explorar')document.documentElement.classList.add('incr');
+if(t==='oscuro'||t==='claro')document.documentElement.dataset.theme=t==='oscuro'?'dark':'light';}</script>
+</head>
+<body>
+<header><div class="in">
+<h1>Matriz de proyectos</h1>
+<p>Qué hice, a qué escala: tres maneras de trabajar por tres escalas, de producto arriba a sistema abajo. Cada proyecto está una sola vez, ordenado por año dentro de su celda.</p>
+</div></header>
+<main class="in">
+<div class="barra" id="ley"></div>
+<p class="pista">Pasa por un proyecto para destacarlo; púlsalo (o Intro) para abrir su ficha. La barra de color es su área en el micelio, y el dibujo de hifas, que aún no tiene imagen.</p>
+<div class="escena"><div><div class="rj" id="rj"></div>
+<div id="movil"></div></div>
+<aside id="panel" aria-live="polite"></aside></div>
+<section><p class="nota">La columna es el <strong>primer modo</strong> de cada ficha; para cambiarla se reordenan sus modos en <code>datos/</code>. Diseñar incluye modelar y fabricar; facilitar incluye enseñar, conectar y emprender. Sistema reúne sistema, territorio y planeta; producto, también servicio y material. Las celdas vacías son huecos que se pueden llenar.</p></section>
+</main>
+<footer><div class="in" id="eco">Midiendo…</div></footer>
+<span id="tinta"><i id="c-fab" style="color:var(--fab)"></i><i id="c-mat" style="color:var(--mat)"></i><i id="c-fut" style="color:var(--fut)"></i><i id="c-com" style="color:var(--com)"></i><i id="c-sup" style="color:var(--sup)"></i></span>
+
+<script src="hongo.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RAMAS=[
+ {id:'fab',nombre:'Diseño computacional',temas:['fabricacion-digital','modelado-computacional']},
+ {id:'mat',nombre:'Diseño de producto',temas:['producto-ecodiseno','arte-escultura']},
+ {id:'fut',nombre:'Diseño regenerativo',temas:['sistemas-futuros-regenerativo','economia-circular']},
+ {id:'com',nombre:'Diseño participativo',temas:['cocreacion-comunidad','emprender-conectar']}];
+const rama=p=>RAMAS[Math.max(0,RAMAS.findIndex(r=>r.temas.includes(p.temas[0])))];
+const VERBOS=[
+ {id:'disenar',forma:'circulo',nombre:'Diseñar',sub:'modelar, fabricar',modos:['disenar','modelar','fabricar']},
+ {id:'investigar',forma:'cuadrado',nombre:'Investigar',modos:['investigar']},
+ {id:'facilitar',forma:'rombo',nombre:'Facilitar',sub:'enseñar, conectar, emprender',modos:['facilitar','ensenar','conectar','emprender']}];
+// filas de arriba abajo: la escala crece hacia abajo (producto arriba, sistema abajo; decisión del usuario 2026-12-19)
+const FILAS=[
+ {id:'producto',nombre:'Producto',sub:'producto, servicio, material',escalas:['producto','producto-servicio','material']},
+ {id:'espacio',nombre:'Espacio',sub:'espacio y comunidad',escalas:['espacio-comunidad']},
+ {id:'sistema',nombre:'Sistema',sub:'sistema, territorio, planeta',escalas:['sistema','territorio','planeta']}];
+const fila=p=>FILAS.find(f=>f.escalas.includes(p.escala))||FILAS[0];
+// la misma forma que en el micelio: diseñar círculo, investigar cuadrado, facilitar rombo (usuario 2026-12-20)
+const ICO=f=>`<svg class="fm" viewBox="0 0 16 16" aria-hidden="true">${f==='cuadrado'?'<rect x="2.5" y="2.5" width="11" height="11"/>':f==='rombo'?'<path d="M8 1 15 8 8 15 1 8Z"/>':'<circle cx="8" cy="8" r="6"/>'}</svg>`;
+const verbo=p=>VERBOS.find(v=>v.modos.includes((p.modo||[])[0]))||VERBOS[0];
+let V,P,E,ESC,sel=null,hov=null,HON={};
+const celda=(f,v)=>P.filter(p=>fila(p)===f&&verbo(p)===v).sort((a,b)=>a.inicio-b.inicio);
+// imagen de reserva: micelio generado desde el id (hongo.js), en el color de su área
+function reserva(p){const col=i=>getComputedStyle($('c-'+i)).color,k=p.id+col('sup');if(!HON[k])HON[k]=hongo(p.id,col(rama(p).id),col('sup'),480).toDataURL();return HON[k]}
+const tarjeta=p=>`<button class="t${p.horizonte==='especulativo'?' esp':''}" data-id="${p.id}" style="--rama:var(--${rama(p).id})" aria-label="${esc(p.titulo)}, ${p.inicio}, ${esc(rama(p).nombre)}${p.img?'':', sin imagen'}">
+ <span class="im" style="background-image:url(${p.img?`img/${p.id}-m.webp`:reserva(p)})"></span><b>${esc(p.titulo)}</b><small>${p.inicio}</small></button>`;
+
+function pintar(){
+ const cuenta=VERBOS.map(v=>P.filter(p=>verbo(p)===v).length),maxc=VERBOS.map(v=>Math.max(1,...FILAS.map(f=>celda(f,v).length)));
+ $('rj').style.setProperty('--cols',cuenta.map((n,k)=>`minmax(calc(${Math.min(maxc[k],2)} * (var(--t,100px) + 8px) + 18px),${Math.max(1,n)}fr)`).join(' '));
+ let h=`<div class="esq">Escala</div>`+VERBOS.map((v,k)=>`<div class="vb"><strong>${ICO(v.forma)}${v.nombre} <em>· ${cuenta[k]}</em></strong>${v.sub?`<span>${v.sub}</span>`:''}</div>`).join('');
+ FILAS.forEach(f=>{
+  h+=`<div class="es${f===FILAS[FILAS.length-1]?' ult':''}"><span>${f.nombre}<small>${f.sub}</small></span></div>`;
+  VERBOS.forEach(v=>{const cs=celda(f,v);h+=`<div class="c">${cs.map(tarjeta).join('')}${cs.length?'':'<span class="hueco">Hueco por llenar</span>'}</div>`})});
+ $('rj').innerHTML=h;
+ // móvil: un acordeón por verbo, con las escalas de mayor a menor
+ $('movil').innerHTML=VERBOS.map((v,k)=>`<details${k===0?' open':''}><summary>${ICO(v.forma)}${v.nombre} <span>${v.sub||''} · ${cuenta[k]}</span></summary>${FILAS.map(f=>{const cs=celda(f,v);return cs.length?`<h3>${f.nombre}</h3><div class="c">${cs.map(tarjeta).join('')}</div>`:''}).join('')}</details>`).join('');
+ marcar();ajusta();
+}
+// en escritorio, la rejilla cabe en la pantalla: se reduce la miniatura hasta que quepa (mínimo 56 px)
+function ajusta(){const rj=$('rj');if(innerWidth<1000){rj.style.removeProperty('--t');return}
+ for(let t=132;t>=56;t-=4){rj.style.setProperty('--t',t+'px');if(rj.getBoundingClientRect().height<=innerHeight-16)break}}
+let _r;addEventListener('resize',()=>{clearTimeout(_r);_r=setTimeout(ajusta,150)});
+function marcar(){
+ const f=sel||hov;document.querySelectorAll('.rj,#movil').forEach(x=>x.classList.toggle('foco',!!f));
+ document.querySelectorAll('.t').forEach(t=>t.classList.toggle('on',t.dataset.id===f));panel(hov||sel);
+}
+['rj','movil'].forEach(id=>{const el=$(id);
+ el.addEventListener('mouseover',e=>{const t=e.target.closest('.t');if(t&&t.dataset.id!==hov){hov=t.dataset.id;marcar()}});
+ el.addEventListener('mouseleave',()=>{hov=null;marcar()});
+ el.addEventListener('focusin',e=>{const t=e.target.closest('.t');if(t){hov=t.dataset.id;marcar()}});
+ el.addEventListener('click',e=>{const t=e.target.closest('.t');if(!t)return;
+  if(document.documentElement.classList.contains('incr')&&parent!==window){parent.postMessage({tipo:'ficha',id:t.dataset.id},location.origin);return}
+  sel=sel===t.dataset.id?null:t.dataset.id;marcar()})});
+function panel(id){
+ const p=P.find(q=>q.id===id);$('panel').classList.toggle('vacio',!p);
+ if(!p){$('panel').innerHTML=`<h1 class="tit">Matriz de proyectos</h1><p class="nota">Jordi Ardanuy · diseño, 2011–2026</p><h3 style="margin-top:14px">Explora mis proyectos</h3><div class="leyr">${RAMAS.map(r=>`<span><i style="background:var(--${r.id})"></i><span>${esc(r.nombre)}</span></span>`).join('')}</div><p class="abajo">Más abajo: cómo se asigna cada proyecto a su columna y su fila ↓</p>`;return}
+ const et=E.find(e=>e.id===p.etapa),r=rama(p),v=verbo(p);
+ $('panel').innerHTML=`${sel===id?'<button id="cerrar" aria-label="Cerrar la ficha">×</button>':''}<p class="nota">${p.inicio}${p.fin&&p.fin!==p.inicio?'–'+p.fin:''}${et?' · '+esc((et.organizaciones||[])[0]||et.titulo):''}</p><h3>${esc(p.titulo)}</h3><p class="nota" style="font-size:15px;margin:.3em 0">${esc(p.subtitulo)}</p>
+ ${p.img?`<img src="img/${p.id}-g.webp" alt="${esc(p.alt||'')}">`:'<p class="nota">Sin imagen todavía.</p>'}
+ <p class="nota"><span style="display:inline-block;width:18px;height:5px;border-radius:3px;background:var(--${r.id});vertical-align:middle;margin-right:6px"></span>${esc(r.nombre)}<br>
+ ${esc(v.nombre)}${v.sub?' '+v.sub:''} · ${esc(V.escala[p.escala])}${(p.modo||[]).length>1?`<br>También: ${(p.modo||[]).slice(1).map(m=>esc(V.modo[m])).join(', ')}`:''}</p><p>${esc(p.resumen)}</p>`;
+}
+function cierra(){const id=sel;sel=null;hov=null;marcar();const b=[...document.querySelectorAll(`.t[data-id="${id}"]`)].find(x=>x.offsetParent);if(b)b.focus()}
+$('panel').addEventListener('click',e=>{if(e.target.id==='cerrar')cierra()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)cierra()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(P)pintar()});
+new MutationObserver(()=>{if(P)pintar()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+fetch('datos.json').then(r=>r.json()).then(j=>{V=j.vocabulario;P=j.fichas.filter(f=>f.tipo==='proyecto');E=j.fichas.filter(f=>f.tipo==='etapa');
+ ESC=Object.keys(V.escala);
+ $('ley').innerHTML=RAMAS.map(r=>`<span><i style="background:var(--${r.id})"></i>${esc(r.nombre)}</span>`).join('');
+ pintar();
+ setTimeout(()=>{const r=performance.getEntriesByType('resource'),b=x=>x.transferSize||x.encodedBodySize||0,kb=f=>(r.filter(f).reduce((s,x)=>s+b(x),0)/1024).toFixed(0);
+  $('eco').innerHTML=`<strong>Peso medido en este navegador</strong>: sin librerías; datos ${kb(x=>/datos\.json/.test(x.name))} KB, imágenes ${kb(x=>/img\//.test(x.name))} KB, dibujos de reserva generados en el navegador. Si una cifra sale a 0, el navegador la sirvió de caché. Sin fuentes externas ni seguimiento.`},1500)});
+}
+</script>
+</body>
+</html>
