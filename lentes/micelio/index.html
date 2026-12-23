@@ -185,16 +185,27 @@ function estructura(){
 }
 
 // ---------- disposición de los proyectos: libre entre dos radios, sin choques ----------
+// espacio que ocupa un proyecto según su forma (el rombo y el cuadrado sobresalen del círculo) y paso de una línea por su lado
+const OCUPA=h=>h.RN*(FORMA(h.p)==='circulo'?1:FORMA(h.p)==='rombo'?1.12:1.08);
 function disponer(){
+ // las líneas también piden sitio: si la de un proyecto pasa por encima de otro, los dos se apartan (usuario 2026-12-23)
+ const lineas=ns=>{
+  const gr=d3.group(ns,d=>d.h.b+'|'+(d.h.p.etapa||'')),T=[.3,.42,.54,.66,.78,.88,.96];
+  ns.forEach(d=>{const g=d.h.p.etapa?gr.get(d.h.b+'|'+d.h.p.etapa):[d];d.a=g.length<2?{r:RH,th:RAMAS[d.h.b].th}:{r:RS,th:Math.atan2(d3.sum(g,q=>Math.sin(q.h.th)),d3.sum(g,q=>Math.cos(q.h.th)))}});
+  return ()=>ns.forEach(d=>{const R=rad(d.x,d.y)-d.h.RN,th=Math.atan2(d.y,d.x/AX),dth=Math.atan2(Math.sin(th-d.a.th),Math.cos(th-d.a.th));
+   const L=T.map(t=>({t,...pol(d.a.r+(R-d.a.r)*t,d.a.th+dth*t*t*(3-2*t))}));
+   ns.forEach(k=>{if(k===d)return;let m=1e9,q=null;L.forEach(l=>{const e=Math.hypot(k.x-l.x,k.y-l.y);if(e<m){m=e;q=l}});
+    const f=OCUPA(k.h)+12-m;if(f<=0)return;const u=(k.x-q.x)/(m||1),v=(k.y-q.y)/(m||1);k.vx+=u*f*.16;k.vy+=v*f*.16;d.vx-=u*f*.16*q.t;d.vy-=v*f*.16*q.t})})};
  // separa los nodos que se pisan sin perder su ángulo ni salir de la corona [rmin, rmax]
  const relaja=(rmin,rmax)=>{const ns=HOJAS.map(h=>({h,x:h.x,y:h.y,tx:h.x,ty:h.y}));
   const sim=d3.forceSimulation(ns).force('c',d3.forceCollide(d=>d.h.RN+(DIB?14:10)).iterations(4))
    .force('x',d3.forceX(d=>d.tx).strength(.12)).force('y',d3.forceY(d=>d.ty).strength(.12)).stop();
+  if(DIB)sim.force('l',lineas(ns));
   for(let k=0;k<500;k++){sim.tick();ns.forEach(d=>{const r=rad(d.x,d.y),l=Math.min(rmax-d.h.RN*1.25,Math.max(rmin,r));if(r!==l){d.x*=l/r;d.y*=l/r}})}
   ns.forEach(d=>{const h=d.h;h.x=d.x;h.y=d.y;h.R=rad(d.x,d.y);h.th=Math.atan2(d.y,d.x/AX)})};
  const fija=(rs,rn)=>HOJAS.forEach((h,i)=>{h.R=rs[i%rs.length];h.RN=typeof rn==='function'?rn(h):rn;Object.assign(h,pol(h.R,h.th))});
  if(DISP==='2'){RS=215;fija([452,350],54);relaja(300,515)}
- else if(DISP==='3'){RS=228;fija([470,397,324],46*FN);relaja(312,519)}
+ else if(DISP==='3'){RS=228;fija([470,397,324],46*FN*Math.min(1,Math.sqrt(35/HOJAS.length)**1.3));relaja(312,519)} // con más de 35 proyectos encogen para no pisarse
  else if(DISP==='libre'){RS=185;const rnd=d3.randomLcg(7);
   // todos del mismo diámetro; radio de partida al azar (con semilla) y se separan sin perder el ángulo
   HOJAS.forEach(h=>{h.RN=48;h.R=300+rnd()*165;Object.assign(h,pol(h.R,h.th))});relaja(298,518)}
@@ -206,12 +217,17 @@ function disponer(){
 function crecer(s){
  s.randomSeed(prm.semilla);s.noiseSeed(prm.semilla);
  RED=[];SEC=[];PUN=[];let sid=0;
- const tramo=(A,B,k,g0,b,fino)=>{ // A,B en polares {r,th}; k = proyectos que alimenta
+ const tramo=(A,B,k,g0,b,fino,de)=>{ // A,B en polares {r,th}; k = proyectos que alimenta
   const dth=Math.atan2(Math.sin(B.th-A.th),Math.cos(B.th-A.th));
   const P_=t=>{const e=t*t*(3-2*t),r=A.r+(B.r-A.r)*t,th=A.th+dth*(A.r<1?1:e);return pol(r,th)};
   const largo=Math.hypot(B.r-A.r,(A.r+B.r)/2*dth)+1,M=Math.max(4,Math.ceil(largo/6));
   const ns=DIB?(fino||k<2?1:Math.min(4,1+Math.ceil(k/4))):fino?2:Math.min(26,Math.round((2+k*1.5)*prm.grosor)),abre=DIB?ns*11:fino?3:Math.min(5+k*2.2,36)*prm.grosor,amp=(DIB?16:fino?14:26)*prm.ondula;
   const linea=[],hebra=[];for(let i=0;i<=M;i++)linea.push(P_(i/M));
+  // lo que quede: la línea rodea los proyectos que no son el suyo
+  if(de&&DIB){const O=HOJAS.filter(h=>h!==de),n=linea.length-1;
+   {const u=linea[n],e=Math.hypot(u.x-de.x,u.y-de.y),m=de.RN-12;if(e>m)linea[n]={x:de.x+(u.x-de.x)/e*m,y:de.y+(u.y-de.y)/e*m}} // la línea llega siempre hasta su proyecto, también en el óvalo
+   for(let v=0;v<80;v++){let toca=0;for(let i=1;i<n;i++)O.forEach(o=>{const dx=linea[i].x-o.x,dy=linea[i].y-o.y,e=Math.hypot(dx,dy)||1,f=OCUPA(o)+9-e;if(f>0){linea[i]={x:linea[i].x+dx/e*f,y:linea[i].y+dy/e*f};toca=1}});
+    if(!toca)break;if(v<79){const q=linea.slice();for(let i=1;i<n;i++)linea[i]={x:(q[i-1].x+2*q[i].x+q[i+1].x)/4,y:(q[i-1].y+2*q[i].y+q[i+1].y)/4}}}}
   for(let j=0;j<ns;j++){sid++;const base=ns>1?(j/(ns-1)-.5)*abre:0;let q=null;
    for(let i=0;i<=M;i++){const t=i/M,c=linea[i],c2=linea[Math.min(M,i+1)],c1=linea[Math.max(0,i-1)];let nx=-(c2.y-c1.y),ny=c2.x-c1.x;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
     const o=Math.sin(Math.PI*t)*(base+(s.noise(sid*.37,t*2.2)-.5)*amp*2),p={x:c.x+nx*o,y:c.y+ny*o};if(!j)hebra.push(p);
@@ -233,7 +249,7 @@ function crecer(s){
   const hs=HOJAS.filter(h=>h.b===b);if(!hs.length)return;
   const t0=tramo({r:0,th:r.th},{r:RH,th:r.th},hs.length,0,b);r.linea=t0.linea;
   NUD.filter(n=>n.b===b).forEach(n=>{const t=tramo({r:RH,th:r.th},{r:RS,th:n.th},n.hijos.length,t0.g1,b);n.linea=t.linea;n.g1=t.g1});
-  hs.forEach(h=>{const A=h.padre?{r:RS,th:h.padre.th}:{r:RH,th:r.th},g=h.padre?h.padre.g1:t0.g1;const t=tramo(A,{r:h.R-h.RN+(DIB?14:0),th:h.th},1,g,b);h.linea=t.linea;h.hebra=t.hebra;h.llega=t.g1});
+  hs.forEach(h=>{const A=h.padre?{r:RS,th:h.padre.th}:{r:RH,th:r.th},g=h.padre?h.padre.g1:t0.g1;const t=tramo(A,{r:h.R-h.RN+(DIB?14:0),th:h.th},1,g,b,false,h);h.linea=t.linea;h.hebra=t.hebra;h.llega=t.g1});
  });
  // hilos de anastomosis: del proyecto a cada otra rama que toca; crecen después de que llegue el proyecto
  // estilo dibujo: el lazo sale junto a la línea principal de su proyecto, se separa pasada la bifurcación, rodea en curva
