@@ -101,7 +101,7 @@ const RAMAS=[
  {id:'fab',nombre:'Diseño computacional',temas:['fabricacion-digital','modelado-computacional']},
  {id:'mat',nombre:'Diseño de producto',temas:['producto-ecodiseno','arte-escultura']},
  {id:'fut',nombre:'Diseño regenerativo',temas:['sistemas-futuros-regenerativo','economia-circular']},
- {id:'com',nombre:'Diseño participativo',temas:['cocreacion-comunidad','emprender-conectar']}];
+ {id:'com',nombre:'Diseño participativo',temas:['cocreacion-comunidad']}];
 const rama=p=>RAMAS[Math.max(0,RAMAS.findIndex(r=>r.temas.includes(p.temas[0])))];
 const VERBOS=[
  {id:'disenar',forma:'circulo',nombre:'Diseñar',sub:'modelar, fabricar',modos:['disenar','modelar','fabricar']},
@@ -119,7 +119,7 @@ const verbo=p=>VERBOS.find(v=>v.modos.includes((p.modo||[])[0]))||VERBOS[0];
 let V,P,E,ESC,sel=null,hov=null,HON={};
 const celda=(f,v)=>P.filter(p=>fila(p)===f&&verbo(p)===v).sort((a,b)=>a.inicio-b.inicio);
 // imagen de reserva: micelio generado desde el id (hongo.js), en el color de su área
-function reserva(p){const col=i=>getComputedStyle($('c-'+i)).color,k=p.id+col('sup');if(!HON[k])HON[k]=hongo(p.id,col(rama(p).id),col('sup'),480).toDataURL();return HON[k]}
+function reserva(p){const col=i=>getComputedStyle($('c-'+i)).color,k=p.id+col('sup')+col(rama(p).id);if(!HON[k])HON[k]=hongo(p.id,col(rama(p).id),col('sup'),480).toDataURL();return HON[k]}
 const tarjeta=p=>`<button class="t${p.horizonte==='especulativo'?' esp':''}" data-id="${p.id}" style="--rama:var(--${rama(p).id})" aria-label="${esc(p.titulo)}, ${p.inicio}, ${esc(rama(p).nombre)}${p.img?'':', sin imagen'}">
  <span class="im" style="background-image:url(${p.img?`img/${p.id}-m.webp`:reserva(p)})"></span><b>${esc(p.titulo)}</b><small>${p.inicio}</small></button>`;
 
@@ -162,6 +162,9 @@ function panel(id){
 function cierra(){const id=sel;sel=null;hov=null;marcar();const b=[...document.querySelectorAll(`.t[data-id="${id}"]`)].find(x=>x.offsetParent);if(b)b.focus()}
 $('panel').addEventListener('click',e=>{if(e.target.id==='cerrar')cierra()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel)cierra()});
+// la web puede cambiar los colores (versión de prueba de paletas): variables CSS y modo claro/oscuro
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.tipo!=='paleta')return;const r=document.documentElement;
+ Object.entries(m.vars||{}).forEach(([k,v])=>r.style.setProperty(k,v));if(m.modo)r.dataset.theme=m.modo;else delete r.dataset.theme;if(P)pintar()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(P)pintar()});
 new MutationObserver(()=>{if(P)pintar()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 fetch('datos.json').then(r=>r.json()).then(j=>{V=j.vocabulario;P=j.fichas.filter(f=>f.tipo==='proyecto');E=j.fichas.filter(f=>f.tipo==='etapa');

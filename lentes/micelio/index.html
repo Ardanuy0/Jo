@@ -22,7 +22,7 @@ h2{font-size:20px;margin:0 0 .5em}
 .tit{font-size:30px;margin:6px 0 4px;line-height:1.05}
 .abajo{font-size:13px;color:var(--t2);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 @media(min-width:1000px){.escena{grid-template-columns:minmax(0,1fr) 360px}}
-#lienzo{position:relative;width:100%;max-width:calc(100vh - 16px);margin:0 auto}
+#lienzo{position:relative;width:100%;max-width:calc((100vh - 16px)*1.6);margin:0 auto} /* óvalo hasta 1,6:1 en pantallas anchas */
 #lienzo canvas{display:block;margin:0 auto}
 #lienzo.mano canvas{cursor:pointer}
 .fm{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:6px;flex:none}
@@ -115,19 +115,44 @@ const RAMAS=[
  {id:'fab',nombre:'Diseño computacional',l:['Diseño','computacional'],temas:['fabricacion-digital','modelado-computacional']},
  {id:'mat',nombre:'Diseño de producto',l:['Diseño','de producto'],temas:['producto-ecodiseno','arte-escultura']},
  {id:'fut',nombre:'Diseño regenerativo',l:['Diseño','regenerativo'],temas:['sistemas-futuros-regenerativo','economia-circular']},
- {id:'com',nombre:'Diseño participativo',l:['Diseño','participativo'],temas:['cocreacion-comunidad','emprender-conectar']}];
+ {id:'com',nombre:'Diseño participativo',l:['Diseño','participativo'],temas:['cocreacion-comunidad']}];
 // la docencia no es un área sino una manera (columna Facilitar): no dibuja hilos (usuario 2026-12-21)
 const ramaDe=t=>RAMAS.findIndex(r=>r.temas.includes(t));
 // forma por manera de trabajar (primer modo, la misma regla que la columna de la matriz; usuario 2026-12-20):
 // diseñar = círculo, investigar = cuadrado, facilitar = rombo. Áreas parecidas a la vista.
 const FORMA=p=>{const m=(p.modo||[])[0];return m==='investigar'?'cuadrado':['facilitar','ensenar','conectar','emprender'].includes(m)?'rombo':'circulo'};
-function silueta(c,x,y,r,f){if(f==='cuadrado'){const a=r*.9;c.rect(x-a,y-a,2*a,2*a)}else if(f==='rombo'){const a=r*1.2;c.moveTo(x,y-a);c.lineTo(x+a,y);c.lineTo(x,y+a);c.lineTo(x-a,y);c.closePath()}else c.arc(x,y,r,0,Math.PI*2)}
+// estilo: ?estilo=dibujo pinta el mismo micelio a mano, como la flor de la portada (usuario 2026-12-22)
+const DIB=new URLSearchParams(location.search).get('estilo')==='dibujo';let PULSO=0; // PULSO: semilla del temblor de cada forma
+// gesto de rotulador: círculo apenas ovalado, lados un poco combados, esquinas vivas; abierto = el final monta sobre el principio
+const azar=n=>{const v=Math.sin(PULSO*12.9898+n*78.233)*43758.5453;return (v-Math.floor(v))*2-1};
+function amano(c,x,y,r,f,abierto){
+ if(f==='circulo'){const N=36,X=abierto?5:0,a0=-1.9+azar(1)*.8,e=azar(2)*3,P=[];
+  for(let i=0;i<=N+X;i++){const a=a0+i/N*Math.PI*2,k=r*(1+.016*Math.sin(2*a+e)+.008*Math.sin(3*a+e*2)+(i>N?.05*(i-N)/X:0));P.push([x+k*Math.cos(a),y+k*Math.sin(a)])}
+  c.moveTo(...P[0]);for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(...P[i],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(...P[P.length-1]);if(!abierto)c.closePath();return}
+ const V=(f==='cuadrado'?[[-.9,-.9],[.9,-.9],[.9,.9],[-.9,.9]]:[[0,-1.2],[1.2,0],[0,1.2],[-1.2,0]]).map(([u,v],i)=>[x+r*(u+.035*azar(i+3)),y+r*(v+.035*azar(i+9))]);
+ c.moveTo(...V[0]);for(let i=0;i<4;i++){const A=V[i],B=V[(i+1)%4],k=.022*azar(i+15);c.quadraticCurveTo((A[0]+B[0])/2-(B[1]-A[1])*k,(A[1]+B[1])/2+(B[0]-A[0])*k,...B)}
+ if(abierto){const A=V[3],B=V[0],l=Math.hypot(B[0]-A[0],B[1]-A[1]);c.lineTo(B[0]+(B[0]-A[0])/l*r*.1,B[1]+(B[1]-A[1])/l*r*.1)}else c.closePath()}
+function silueta(c,x,y,r,f){if(DIB)return amano(c,x,y,r,f);if(f==='cuadrado'){const a=r*.9;c.rect(x-a,y-a,2*a,2*a)}else if(f==='rombo'){const a=r*1.2;c.moveTo(x,y-a);c.lineTo(x+a,y);c.lineTo(x,y+a);c.lineTo(x-a,y);c.closePath()}else c.arc(x,y,r,0,Math.PI*2)}
 const ICO=f=>`<svg class="fm" viewBox="0 0 16 16" aria-hidden="true">${f==='cuadrado'?'<rect x="2.5" y="2.5" width="11" height="11"/>':f==='rombo'?'<path d="M8 1 15 8 8 15 1 8Z"/>':'<circle cx="8" cy="8" r="6"/>'}</svg>`;
 const LEYF=`<span>${ICO('circulo')}Diseñar</span><span>${ICO('cuadrado')}Investigar</span><span>${ICO('rombo')}Facilitar</span>`;
+// estilo dibujo: un remolino (usuario 2026-12-22). El centro no se mueve, los títulos apenas, y los proyectos giran ±5°
+// siguiendo el óvalo y arrastran el final de sus líneas, que se curvan. Un solo campo para todo: nada se separa
+let TM=0,TRZ=[];const GIRO=5*Math.PI/180,PERIODO=16;
+function campo(x,y,f){if(!DIB)return {x,y,a:0}; // f: posición fija del vaivén (−1 a 1), para calcular los huecos de los nombres
+ const r=rad(x,y);if(r<1)return {x,y,a:0};let e=Math.max(0,Math.min(1,(r-60)/260));e=e*e*(3-2*e); // 0 en el centro, ~0,2 en los títulos, 1 en los proyectos
+ const th=Math.atan2(y,x/AX);
+ // ligeramente desigual: cada proyecto gira un poco más o menos y algo antes o después (varía con su sitio, así su línea lo sigue)
+ const amp=.88+.12*Math.sin(9*th+r*.013),des=.15*Math.sin(7*th-r*.017+2);
+ const a=GIRO*e*(f??amp*Math.sin(TM*2*Math.PI/PERIODO-Math.max(0,r-300)*.0015+des)),q=pol(r,th+a),k=f==null?3*e:0;
+ return {x:q.x+k*Math.sin(TM*.5+y*.019+x*.008),y:q.y+k*Math.cos(TM*.43+x*.017-y*.009),a}}
 const LOG=1050,R=450,RN=40,RH=138;let RS=300,RLIM=R-RN;
 const DISP=new URLSearchParams(location.search).get('disp')||'3'; // 3 anillos (elegida 2026-12-19) | libre | anillo | 2 // espacio lógico, radio de proyectos, de cada nodo, de ramas y de etapas
 const HON={};let FILTRO=null,PUN=[],D,P,E,V,COL={},HOJAS=[],NUD=[],RED=[],SEC=[],CAM=[],GM=0,sel=null,hov=null;
-const pol=(r,t)=>({x:r*Math.cos(t),y:r*Math.sin(t)});
+// AX: estiramiento horizontal (1 = círculo en móvil y vertical; hasta 1,6 = óvalo en pantallas anchas; usuario 2026-12-22)
+// FN: los proyectos crecen con el óvalo, que tiene más perímetro
+let AX=1,FN=1;const AXMAX=1.6,CORTO=.35;
+const pol=(r,t)=>({x:r*Math.cos(t)*AX,y:r*Math.sin(t)});
+const rad=(x,y)=>Math.hypot(x/AX,y); // radio «redondo» de un punto del óvalo
 const corto=t=>t.length>28?t.slice(0,26).trim()+'…':t;
 const lugar=e=>{const o=(e.organizaciones||[])[0]||e.titulo;return o.length>18?o.split(' ').slice(0,2).join(' '):o};
 function colores(){const c=i=>getComputedStyle($(i)).color;RAMAS.forEach(a=>COL[a.id]=c('c-'+a.id));['bg','ink','t2','ac','line','sup'].forEach(k=>COL[k]=c('c-'+k))}
@@ -148,20 +173,28 @@ function estructura(){
  // nudos de etapa: solo si la etapa reúne dos o más proyectos de la misma rama
  RAMAS.forEach((r,b)=>{const hs=HOJAS.filter(h=>h.b===b);d3.group(hs,h=>h.p.etapa||'').forEach((g,et)=>{
   if(!et||g.length<2){g.forEach(h=>h.padre=null);return}
-  const e=E.find(x=>x.id===et),th=d3.mean(g,h=>h.th);const n={b,th,et,nombre:e?lugar(e):et,hijos:g,...pol(RS,th)};NUD.push(n);g.forEach(h=>h.padre=n)})});
+  const e=E.find(x=>x.id===et),th=Math.atan2(d3.sum(g,h=>Math.sin(h.th)),d3.sum(g,h=>Math.cos(h.th))); /* media circular: a la izquierda los ángulos saltan de +π a −π */const n={b,th,et,nombre:e?lugar(e):et,hijos:g,...pol(RS,th)};NUD.push(n);g.forEach(h=>h.padre=n)})});
+ // nombres de etapa: el hueco libre más cercano al nudo, sin pisar proyectos, títulos de área ni otros nombres
+ const FS=DIB?[-1,0,1]:[0],en3=(x,y)=>FS.map(f=>campo(x,y,f)),ocup=RAMAS.filter(r=>r.n).map(r=>{const q=pol(RH-4,r.th);return {q:en3(q.x,q.y),w:Math.max(...r.l.map(t=>t.length))*6.4+4,h:26}});
+ const glob=HOJAS.map(q=>({q:en3(q.x,q.y),r:q.RN*(FORMA(q.p)==='circulo'?1:1.15)+9}));
+ NUD.forEach(n=>{const w=n.nombre.length*4.1+4,h=10;let m=null;
+  for(let dy=-90;dy<=90;dy+=6)for(let dx=-120;dx<=120;dx+=6){const x=n.x+dx,y=n.y+dy,d=Math.hypot(dx,dy*1.3);if(m&&d>=m.d)continue;const L=en3(x,y);
+   if(glob.some(o=>L.some((l,i)=>Math.hypot(Math.max(0,Math.abs(o.q[i].x-l.x)-w),Math.max(0,Math.abs(o.q[i].y-l.y)-h))<o.r)))continue;
+   if(ocup.some(o=>L.some((l,i)=>Math.abs(o.q[i].x-l.x)<o.w+w&&Math.abs(o.q[i].y-l.y)<o.h+h)))continue;m={x,y,d}}
+  n.lx=m?m.x:n.x;n.ly=m?m.y:n.y;ocup.push({q:en3(n.lx,n.ly),w,h})});
 }
 
 // ---------- disposición de los proyectos: libre entre dos radios, sin choques ----------
 function disponer(){
  // separa los nodos que se pisan sin perder su ángulo ni salir de la corona [rmin, rmax]
  const relaja=(rmin,rmax)=>{const ns=HOJAS.map(h=>({h,x:h.x,y:h.y,tx:h.x,ty:h.y}));
-  const sim=d3.forceSimulation(ns).force('c',d3.forceCollide(d=>d.h.RN+10).iterations(4))
+  const sim=d3.forceSimulation(ns).force('c',d3.forceCollide(d=>d.h.RN+(DIB?14:10)).iterations(4))
    .force('x',d3.forceX(d=>d.tx).strength(.12)).force('y',d3.forceY(d=>d.ty).strength(.12)).stop();
-  for(let k=0;k<500;k++){sim.tick();ns.forEach(d=>{const r=Math.hypot(d.x,d.y),l=Math.min(rmax-d.h.RN,Math.max(rmin,r));if(r!==l){d.x*=l/r;d.y*=l/r}})}
-  ns.forEach(d=>{const h=d.h;h.x=d.x;h.y=d.y;h.R=Math.hypot(d.x,d.y);h.th=Math.atan2(d.y,d.x)})};
+  for(let k=0;k<500;k++){sim.tick();ns.forEach(d=>{const r=rad(d.x,d.y),l=Math.min(rmax-d.h.RN*1.25,Math.max(rmin,r));if(r!==l){d.x*=l/r;d.y*=l/r}})}
+  ns.forEach(d=>{const h=d.h;h.x=d.x;h.y=d.y;h.R=rad(d.x,d.y);h.th=Math.atan2(d.y,d.x/AX)})};
  const fija=(rs,rn)=>HOJAS.forEach((h,i)=>{h.R=rs[i%rs.length];h.RN=typeof rn==='function'?rn(h):rn;Object.assign(h,pol(h.R,h.th))});
  if(DISP==='2'){RS=215;fija([452,350],54);relaja(300,515)}
- else if(DISP==='3'){RS=228;fija([470,397,324],46);relaja(312,519)}
+ else if(DISP==='3'){RS=228;fija([470,397,324],46*FN);relaja(312,519)}
  else if(DISP==='libre'){RS=185;const rnd=d3.randomLcg(7);
   // todos del mismo diámetro; radio de partida al azar (con semilla) y se separan sin perder el ángulo
   HOJAS.forEach(h=>{h.RN=48;h.R=300+rnd()*165;Object.assign(h,pol(h.R,h.th))});relaja(298,518)}
@@ -177,48 +210,80 @@ function crecer(s){
   const dth=Math.atan2(Math.sin(B.th-A.th),Math.cos(B.th-A.th));
   const P_=t=>{const e=t*t*(3-2*t),r=A.r+(B.r-A.r)*t,th=A.th+dth*(A.r<1?1:e);return pol(r,th)};
   const largo=Math.hypot(B.r-A.r,(A.r+B.r)/2*dth)+1,M=Math.max(4,Math.ceil(largo/6));
-  const ns=fino?2:Math.min(26,Math.round((2+k*1.5)*prm.grosor)),abre=fino?3:Math.min(5+k*2.2,36)*prm.grosor,amp=(fino?14:26)*prm.ondula;
-  const linea=[];for(let i=0;i<=M;i++)linea.push(P_(i/M));
+  const ns=DIB?(fino||k<2?1:Math.min(4,1+Math.ceil(k/4))):fino?2:Math.min(26,Math.round((2+k*1.5)*prm.grosor)),abre=DIB?ns*11:fino?3:Math.min(5+k*2.2,36)*prm.grosor,amp=(DIB?16:fino?14:26)*prm.ondula;
+  const linea=[],hebra=[];for(let i=0;i<=M;i++)linea.push(P_(i/M));
   for(let j=0;j<ns;j++){sid++;const base=ns>1?(j/(ns-1)-.5)*abre:0;let q=null;
    for(let i=0;i<=M;i++){const t=i/M,c=linea[i],c2=linea[Math.min(M,i+1)],c1=linea[Math.max(0,i-1)];let nx=-(c2.y-c1.y),ny=c2.x-c1.x;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
-    const o=Math.sin(Math.PI*t)*(base+(s.noise(sid*.37,t*2.2)-.5)*amp*2),p={x:c.x+nx*o,y:c.y+ny*o};
-    if(q)RED.push({x1:q.x,y1:q.y,x2:p.x,y2:p.y,g:g0+t*largo,b,w:fino?.55:.8,f:fino});
+    const o=Math.sin(Math.PI*t)*(base+(s.noise(sid*.37,t*2.2)-.5)*amp*2),p={x:c.x+nx*o,y:c.y+ny*o};if(!j)hebra.push(p);
+    // los hilos hacia otras áreas solo se insinúan (el primer tramo); enteros, al pasar por el proyecto (usuario 2026-12-22)
+    if(q&&(!fino||t<=CORTO))RED.push({x1:q.x,y1:q.y,x2:p.x,y2:p.y,g:g0+t*largo,b,w:DIB?(fino?2.4*(1-.75*t/CORTO):k>1?3.4:3):fino?.55:.8,f:fino});
     // filamento explorador
-    if(!fino&&i>1&&i<M-1&&s.random()<prm.explora*.012)fil(p.x,p.y,Math.atan2(c2.y-c1.y,c2.x-c1.x)+(s.random()<.5?-1:1)*(.6+s.random()*.9),8+Math.floor(s.random()*18),2,g0+t*largo,b);
+    if(!fino&&i>1&&i<M-1&&s.random()<prm.explora*(DIB?.03:.012))fil(p.x,p.y,Math.atan2(c2.y-c1.y,c2.x-c1.x)+(s.random()<.5?-1:1)*(.6+s.random()*.9),8+Math.floor(s.random()*18),2,g0+t*largo,b);
     q=p}}
-  return {linea,g1:g0+largo};
+  return {linea,hebra,g1:g0+largo};
  };
  const fil=(x,y,an,l,dp,g,b)=>{const pts=[{x,y,g}];
   for(let st=0;st<l;st++){an+=(s.noise(x*.012,y*.012,b+9)-.5)*1.3;const x2=x+4*Math.cos(an),y2=y+4*Math.sin(an);
-   if(Math.hypot(x2,y2)>RLIM-6)break;x=x2;y=y2;pts.push({x,y,g:g+st*4});if(dp>0&&s.random()<.12)fil(x,y,an+(s.random()<.5?-1:1)*.9,Math.floor(l*.6),dp-1,g+st*4,b)}
+   if(rad(x2,y2)>RLIM-6)break;x=x2;y=y2;pts.push({x,y,g:g+st*4});if(dp>0&&s.random()<.12)fil(x,y,an+(s.random()<.5?-1:1)*.9,Math.floor(l*.6),dp-1,g+st*4,b)}
   // las últimas hasta 8 piezas son la punta: no van al búfer, se dibujan cada fotograma con un leve vaivén
   const K=Math.min(8,Math.floor((pts.length-1)*.6)),c=pts.length-1-K;
-  for(let i=1;i<=c;i++)RED.push({x1:pts[i-1].x,y1:pts[i-1].y,x2:pts[i].x,y2:pts[i].y,g:pts[i].g,b,w:.5,f:true});
+  for(let i=1;i<=c;i++)RED.push({x1:pts[i-1].x,y1:pts[i-1].y,x2:pts[i].x,y2:pts[i].y,g:pts[i].g,b,w:DIB?1.8:.5,f:true});
   if(K>0){const q=pts.slice(c),ang=[];for(let i=1;i<q.length;i++)ang.push(Math.atan2(q[i].y-q[i-1].y,q[i].x-q[i-1].x));PUN.push({x:q[0].x,y:q[0].y,ang,b,g:q[0].g,fase:s.random()*6.28,vel:.6+s.random()*.7})}};
  RAMAS.forEach((r,b)=>{
   const hs=HOJAS.filter(h=>h.b===b);if(!hs.length)return;
   const t0=tramo({r:0,th:r.th},{r:RH,th:r.th},hs.length,0,b);r.linea=t0.linea;
   NUD.filter(n=>n.b===b).forEach(n=>{const t=tramo({r:RH,th:r.th},{r:RS,th:n.th},n.hijos.length,t0.g1,b);n.linea=t.linea;n.g1=t.g1});
-  hs.forEach(h=>{const A=h.padre?{r:RS,th:h.padre.th}:{r:RH,th:r.th},g=h.padre?h.padre.g1:t0.g1;const t=tramo(A,{r:h.R-h.RN,th:h.th},1,g,b);h.linea=t.linea;h.llega=t.g1});
+  hs.forEach(h=>{const A=h.padre?{r:RS,th:h.padre.th}:{r:RH,th:r.th},g=h.padre?h.padre.g1:t0.g1;const t=tramo(A,{r:h.R-h.RN+(DIB?14:0),th:h.th},1,g,b);h.linea=t.linea;h.hebra=t.hebra;h.llega=t.g1});
  });
  // hilos de anastomosis: del proyecto a cada otra rama que toca; crecen después de que llegue el proyecto
- HOJAS.forEach(h=>{h.hilos=h.sec.map(k=>{const t=tramo({r:h.R-h.RN-2,th:h.th},{r:RH,th:RAMAS[k].th},1,h.llega,k,true);return {k,linea:t.linea}})});
+ // estilo dibujo: el lazo sale junto a la línea principal de su proyecto, se separa pasada la bifurcación, rodea en curva
+ // por fuera de los títulos y entra en el suyo desde fuera, como las ramas de esa área (dibujado por el usuario 2026-12-22)
+ // los de un mismo par de áreas viajan en haz; si por el camino hay una bifurcación de esa área, el lazo se une a ella
+ let nl=0;const hilo=(h,k)=>{const T=RAMAS[k],q0=h.hebra[0],a0=Math.atan2(q0.y,q0.x/AX),giro=th=>Math.atan2(Math.sin(th-a0),Math.cos(th-a0)),dT=giro(T.th);
+  const nudo=NUD.filter(n=>n.b===k).map(n=>({n,d:giro(n.th)})).filter(q=>Math.abs(q.d)<Math.abs(dT)-.3).sort((u,v)=>Math.abs(u.d)-Math.abs(v.d))[0];
+  const d=nudo?nudo.d:dT,sg=Math.sign(d)||1,cinta=RH+46+((h.b*5+k*3)%4)*13+(nl++%3)*4,C=[];
+  // los que cruzan al lado contrario cortan por dentro en vez de dar toda la vuelta
+  const lej=Math.max(0,Math.min(1,(Math.abs(d)-1.6)/1.3)),dentro=t=>1-.6*lej*Math.sin(Math.PI*t);
+  // 1) al lado de la línea principal, por el lado hacia el que girará
+  const H=h.hebra.slice().reverse(),n=H.length-1,paso=Math.max(1,Math.round(n/5));
+  for(let i=0;i<=n;i+=paso){const u=H[Math.max(0,i-1)],v=H[Math.min(n,i+1)],l=Math.hypot(v.x-u.x,v.y-u.y)||1,o=7*Math.min(1,i/n*3)*sg;C.push({x:H[i].x+(v.y-u.y)/l*o,y:H[i].y-(v.x-u.x)/l*o})}
+  // 2) giro por la cinta, entre los títulos y las bifurcaciones; 3) entrada al título desde fuera
+  const r0=Math.max(cinta,rad(q0.x,q0.y)),da=d-sg*Math.min(.12,Math.abs(d)/4),N=Math.max(2,Math.ceil(Math.abs(da)/.35));
+  for(let i=1;i<=N;i++){const t=i/N;C.push(pol((r0+(cinta-r0)*Math.min(1,t*1.8))*dentro(t)+5*Math.sin(nl*2.1+i*1.3),a0+da*t))}
+  if(nudo)C.push(pol(RS-6,nudo.n.th-sg*.06),pol(RS,nudo.n.th));else C.push(pol(RH+30,T.th-sg*.03),pol(RH,T.th));
+  // curva B: pasa suave cerca de los puntos y empieza y acaba en los extremos
+  const Q=[C[0],C[0],...C,C[C.length-1],C[C.length-1]],linea=[];let l=0;
+  for(let i=0;i+3<Q.length;i++){const [a,b,c,e]=Q.slice(i,i+4),m=Math.max(2,Math.ceil(Math.hypot(c.x-b.x,c.y-b.y)/7));
+   for(let j=0;j<m;j++){const t=j/m,w=[(1-t)**3/6,(3*t**3-6*t*t+4)/6,(-3*t**3+3*t*t+3*t+1)/6,t**3/6];linea.push({x:w[0]*a.x+w[1]*b.x+w[2]*c.x+w[3]*e.x,y:w[0]*a.y+w[1]*b.y+w[2]*c.y+w[3]*e.y})}}
+  linea.push(C[C.length-1]);
+  for(let i=1;i<linea.length;i++){const u=linea[i-1],v=linea[i];l+=Math.hypot(v.x-u.x,v.y-u.y);RED.push({x1:u.x,y1:u.y,x2:v.x,y2:v.y,g:h.llega+l*.6,b:k,w:1.5,f:true})}
+  return {k,linea}};
+ HOJAS.forEach(h=>{h.hilos=h.sec.map(k=>{if(DIB)return hilo(h,k);const t=tramo({r:h.R-h.RN-(DIB?-12:2),th:h.th},{r:RH,th:RAMAS[k].th},1,h.llega,k,true);return {k,linea:t.linea}})});
+ if(DIB){TRZ=[];const fin=new Map();RED.forEach(g=>{const w=Math.round(g.w*2)/2,k=g.x1+','+g.y1+','+g.b;let t=fin.get(k);
+  if(t&&t.w===w&&t.f===!!g.f)fin.delete(k);else{t={b:g.b,w,f:!!g.f,pts:[[g.x1,g.y1,g.g]]};TRZ.push(t)}t.pts.push([g.x2,g.y2,g.g]);fin.set(g.x2+','+g.y2+','+g.b,t)});
+  TRZ.forEach(t=>{const n=t.pts.length-1;t.pts=t.pts.filter((_,i)=>i%3===0||i===n)}); // un punto de cada tres: se unen con curvas
+  TRZ=[...d3.group(TRZ,t=>t.b+'|'+t.w+'|'+t.f).values()].sort((u,v)=>v[0].f-u[0].f)}
  RED.sort((u,v)=>u.g-v.g);GM=RED.length?RED[RED.length-1].g:0;
  // caminos por los que viajan los pulsos: centro → rama → etapa → proyecto, y los hilos hacia otras ramas
  const camino=(pts,b)=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));return {pts,L,len:L[L.length-1],b}};
- CAM=[];HOJAS.forEach(h=>{const r=RAMAS[h.b];CAM.push(camino([...r.linea,...(h.padre?h.padre.linea:[]),...h.linea],h.b));h.hilos.forEach(t=>CAM.push(camino(t.linea,t.k)))});
+ CAM=[];HOJAS.forEach(h=>{const r=RAMAS[h.b];CAM.push(camino([...r.linea,...(h.padre?h.padre.linea:[]),...h.linea],h.b));h.hilos.forEach(t=>CAM.push(camino(DIB?t.linea:t.linea.slice(0,Math.ceil(t.linea.length*CORTO)+1),t.k)))});
 }
 
+// la web puede cambiar los colores (versión de prueba de paletas): variables CSS y modo claro/oscuro
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.tipo!=='paleta')return;const r=document.documentElement;
+ Object.entries(m.vars||{}).forEach(([k,v])=>r.style.setProperty(k,v));if(m.modo)r.dataset.theme=m.modo;else delete r.dataset.theme;window.__color&&window.__color()});
 // ---------- dibujo ----------
 new p5(s=>{
- let buf,K=1,W=800,G=0,imgs={},ptr=0,creciendo=false,T0=0,visible=true,PUL=[],tq=0,ms=0,nf=0;
+ let buf,K=1,W=800,CW=800,G=0,imgs={},ptr=0,creciendo=false,T0=0,visible=true,PUL=[],tq=0,ms=0,nf=0;
  // densidad exacta de la pantalla y ancho que da píxeles enteros: sin reescalar, las hifas finas no se rompen en escalones
  let PD=1;const lee=()=>Math.min(3,Math.max(1,devicePixelRatio||1));
- const tam=()=>{PD=lee();const el=$('lienzo');W=(Math.floor(Math.min(el.clientWidth||800,innerHeight-16)*PD)+1e-6)/PD;K=W/LOG};
+ const tam=()=>{PD=lee();const el=$('lienzo'),aw=el.clientWidth||800,ah=innerHeight-16,h=Math.min(aw,ah);
+  AX=Math.max(1,Math.min(AXMAX,aw/h));AX=AX<1.08?1:AX;FN=1+.55*(AX-1);
+  W=(Math.floor(h*PD)+1e-6)/PD;CW=(Math.floor(h*AX*PD)+1e-6)/PD;K=W/LOG/(DIB?1.015:1)};
  const sigue=()=>creciendo||(prm.mueve&&visible&&!RM);
  window.__bucle=()=>{if(sigue())s.loop();else{s.noLoop();s.redraw()}};
  s.setup=async()=>{
-  tam();const c=s.createCanvas(W,W);c.parent('lienzo');s.pixelDensity(PD);s.textFont('system-ui');s.frameRate(30);
+  tam();const c=s.createCanvas(CW,W);c.parent('lienzo');s.pixelDensity(PD);s.textFont('system-ui');s.frameRate(30);
   c.elt.addEventListener('mouseleave',()=>{hov=null;$('lienzo').classList.remove('mano');panel(sel);s.redraw()});
   new IntersectionObserver(e=>{visible=e[0].isIntersecting;window.__bucle()}).observe(c.elt);
   D=await fetch('datos.json').then(r=>r.json());V=D.vocabulario;P=D.fichas.filter(f=>f.tipo==='proyecto');E=D.fichas.filter(f=>f.tipo==='etapa');
@@ -226,57 +291,66 @@ new p5(s=>{
   P.filter(p=>p.img).forEach(p=>s.loadImage(`img/${p.id}-m.webp`,im=>{imgs[p.id]=im;s.redraw()}));
   nuevo(!RM);
   // la densidad puede cambiar (zoom, otra pantalla, marco que se coloca tarde): se vuelve a leer y se rehace sin crecer
-  const ajusta=()=>{const w0=W,p0=PD;tam();if(PD!==p0)s.pixelDensity(PD);if(Math.abs(W-w0)>2||PD!==p0){s.resizeCanvas(W,W);nuevo(false)}};
+  const ajusta=()=>{const w0=W,c0=CW,a0=AX,p0=PD;tam();if(PD!==p0)s.pixelDensity(PD);if(Math.abs(W-w0)>2||Math.abs(CW-c0)>2||PD!==p0){s.resizeCanvas(CW,W);if(AX!==a0)estructura();nuevo(false)}};
   new ResizeObserver(ajusta).observe($('lienzo'));addEventListener('resize',ajusta);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colores();nuevo(false)});
-  new MutationObserver(()=>{colores();nuevo(false)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const tema=()=>{colores();if(DIB)s.redraw();else nuevo(false)};window.__color=tema; // en el estilo dibujo las líneas se pintan vivas: basta con redibujar
+  new MutationObserver(tema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   medir();
  };
  const oscuro=()=>s.brightness(s.color(COL.bg))<50;
  function nuevo(animar){
   const t0=performance.now();crecer(s);window.__ms=performance.now()-t0;
-  if(buf)buf.remove();buf=s.createGraphics(W,W);buf.pixelDensity(s.pixelDensity());buf.background(COL.bg);buf.strokeCap(s.SQUARE);
+  if(buf)buf.remove();buf=s.createGraphics(CW,W);buf.pixelDensity(s.pixelDensity());buf.background(COL.bg);buf.strokeCap(DIB?s.ROUND:s.SQUARE);
   ptr=0;G=animar?0:GM+1;creciendo=true;T0=performance.now();tq=0;
   PUL=Array.from({length:Math.round(CAM.length*.9)},()=>nace(true));s.loop();
  }
  function pinta(){
-  buf.push();buf.translate(W/2,W/2);buf.scale(K);buf.blendMode(oscuro()?s.SCREEN:s.MULTIPLY);
+  if(DIB)return; // se dibuja vivo en trazos()
+  buf.push();buf.translate(CW/2,W/2);buf.scale(K);buf.blendMode(DIB?s.BLEND:oscuro()?s.SCREEN:s.MULTIPLY);
   const cs=RAMAS.map(r=>s.color(COL[r.id])),dk=oscuro();
   while(ptr<RED.length&&RED[ptr].g<=G){const g=RED[ptr++],c=cs[g.b];c.setAlpha(g.f?(dk?80:95):(dk?120:205));buf.stroke(c);buf.strokeWeight(Math.max(dk||g.f?g.w:g.w*1.3,(g.f?.7:1.05)/K));buf.line(g.x1,g.y1,g.x2,g.y2)}
   buf.blendMode(s.BLEND);buf.pop();
  }
+ // estilo dibujo: las líneas se redibujan en cada fotograma (son pocas), agrupadas por color y grosor
+ function trazos(){const c=s.drawingContext,bg=s.color(COL.bg),cs=RAMAS.map(r=>s.color(COL[r.id])),su=cs.map(q=>s.lerpColor(bg,q,.6).toString()),hi=cs.map(q=>s.lerpColor(bg,q,.5).toString()),fu=cs.map(q=>q.toString());
+  c.save();c.lineCap=c.lineJoin='round';TRZ.forEach(gr=>{const t0=gr[0];c.strokeStyle=(t0.f?(t0.w<1.75?hi:su):fu)[t0.b];c.lineWidth=Math.max(t0.w,1.1/K);c.beginPath();
+   gr.forEach(t=>{let a=null;for(const q of t.pts){if(creciendo&&q[2]>G)break;const p=campo(q[0],q[1]);if(a)c.quadraticCurveTo(a.x,a.y,(a.x+p.x)/2,(a.y+p.y)/2);else c.moveTo(p.x,p.y);a=p}if(a)c.lineTo(a.x,a.y)});c.stroke()});
+  // puntas de los filamentos, con su vaivén
+  c.lineWidth=Math.max(1.8,1.1/K);RAMAS.forEach((r,b)=>{c.strokeStyle=su[b];c.beginPath();PUN.forEach(u=>{if(u.b!==b||creciendo&&u.g>G)return;const o=campo(u.x,u.y),n=u.ang.length;let x=o.x,y=o.y;c.moveTo(x,y);
+   for(let i=0;i<n;i++){const k=(i+1)/n,v=u.ang[i]+o.a+Math.sin(TM*u.vel+u.fase+i*.35)*.5*k*k;x+=4*Math.cos(v);y+=4*Math.sin(v);if(i%2||i===n-1)c.lineTo(x,y)}});c.stroke()});c.restore()}
  // pulsos: puntos que recorren las hifas desde el centro, a velocidad lenta y variable
  function nace(azar){const c=CAM[Math.floor(Math.random()*CAM.length)];return {c,d:azar?Math.random()*c.len:0,v:35+Math.random()*45}}
  function puntas(tt,quieto){
-  const dk=oscuro(),cs=RAMAS.map(r=>s.color(COL[r.id]));s.push();s.blendMode(dk?s.SCREEN:s.MULTIPLY);s.strokeWeight(.6);s.noFill();
-  PUN.forEach(u=>{if(creciendo&&u.g>G)return;const c=cs[u.b];c.setAlpha(dk?95:110);s.stroke(c);
-   let x=u.x,y=u.y;const n=u.ang.length;s.beginShape();s.vertex(x,y);
-   u.ang.forEach((a,i)=>{const k=(i+1)/n,o=quieto?0:Math.sin(tt*u.vel+u.fase+i*.35)*.5*k*k;x+=4*Math.cos(a+o);y+=4*Math.sin(a+o);s.vertex(x,y)});s.endShape()});
+  const dk=oscuro(),cs=RAMAS.map(r=>s.color(COL[r.id]));s.push();s.blendMode(DIB?s.BLEND:dk?s.SCREEN:s.MULTIPLY);s.strokeWeight(DIB?Math.max(1.8,1.1/K):.6);s.noFill();
+  PUN.forEach(u=>{if(creciendo&&u.g>G)return;let c=cs[u.b];if(DIB)c=s.lerpColor(s.color(COL.bg),c,.6);else c.setAlpha(dk?95:110);s.stroke(c);
+   const o0=campo(u.x,u.y);let x=o0.x,y=o0.y;const n=u.ang.length;s.beginShape();s.vertex(x,y);
+   u.ang.forEach((a,i)=>{const k=(i+1)/n,o=quieto?0:Math.sin(tt*u.vel+u.fase+i*.35)*.5*k*k;x+=4*Math.cos(a+o+o0.a);y+=4*Math.sin(a+o+o0.a);s.vertex(x,y)});s.endShape()});
   s.pop();
  }
  function pulsos(dt,foco){
   const dk=oscuro();PUL.forEach((u,k)=>{u.d+=u.v*dt;if(u.d>u.c.len){PUL[k]=nace(false);return}
    const env=Math.sin(Math.PI*u.d/u.c.len),col=s.color(COL[RAMAS[u.c.b].id]);
-   s.noStroke();for(let j=0;j<4;j++){const q=en(u.c,u.d-j*7);col.setAlpha(255*env*(1-j*.24)*(dk?.95:.85));s.fill(col);s.circle(q.x,q.y,(dk?5.2:4.6)-j*.9)}});
+   s.noStroke();for(let j=0;j<4;j++){const e0=en(u.c,u.d-j*7),q=campo(e0.x,e0.y);col.setAlpha(255*env*(1-j*.24)*(dk?.95:.85));s.fill(col);s.circle(q.x,q.y,(dk?5.2:4.6)-j*.9)}});
  }
  function en(c,d){d=Math.max(0,d);let i=1;while(i<c.L.length-1&&c.L[i]<d)i++;const a=c.pts[i-1],b=c.pts[i],t=(d-c.L[i-1])/((c.L[i]-c.L[i-1])||1);return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}
  s.draw=()=>{
   if(!buf)return;const t0=performance.now(),dt=Math.min(.1,s.deltaTime/1000||0);
   if(creciendo){const ahora=performance.now();G=RM?GM+1:Math.max(G,GM*(ahora-T0)/2200);pinta();if(G>GM)creciendo=false}
-  s.image(buf,0,0,W,W);
-  s.push();s.translate(W/2,W/2);s.scale(K);
+  if(DIB)s.background(COL.bg);else s.image(buf,0,0,CW,W);
+  s.push();s.translate(CW/2,W/2);s.scale(K);
   const foco=sel??hov,fil=foco==null&&FILTRO?FILTRO:null;
-  const vivo=prm.mueve&&!RM;puntas(performance.now()/1000,!vivo);
+  const vivo=prm.mueve&&!RM;if(vivo)TM+=dt*.5; /* a media velocidad: 32 s ida y vuelta (usuario 2026-12-22) */if(DIB)trazos();else puntas(performance.now()/1000,!vivo);
   if(!creciendo&&vivo&&!window.__sinPulsos)pulsos(dt,null);
   if(foco!=null){s.noStroke();const c=s.color(COL.bg);c.setAlpha(165);s.fill(c);s.circle(0,0,LOG*2);resalta(foco)}
   else if(fil){s.noStroke();const c=s.color(COL.bg);c.setAlpha(150);s.fill(c);s.circle(0,0,LOG*2);fil.forEach(i=>resalta(i))}
   // nombres de etapa
   s.textAlign(s.CENTER,s.CENTER);s.textSize(15);s.strokeJoin(s.ROUND);
-  NUD.forEach(n=>{if(creciendo&&n.g1>G)return;const ap=foco!=null&&HOJAS[foco].padre!==n;s.stroke(COL.bg);s.strokeWeight(5);s.fill(ap?COL.line:COL.t2);s.text(n.nombre,n.x,n.y)});
+  NUD.forEach(n=>{if(creciendo&&n.g1>G)return;const ap=foco!=null&&HOJAS[foco].padre!==n;s.stroke(COL.bg);s.strokeWeight(5);s.fill(ap?COL.line:COL.t2);const q=campo(n.lx,n.ly);s.text(n.nombre,q.x,q.y)});
   // nombres de rama
-  RAMAS.forEach((r,b)=>{if(!r.n)return;const p=pol(DISP==='anillo'?RH+58:RH-4,r.th),ap=foco!=null?HOJAS[foco].b!==b&&!HOJAS[foco].sec.includes(b):fil?![...fil].some(i=>HOJAS[i].b===b):false;
+  RAMAS.forEach((r,b)=>{if(!r.n)return;const p0=pol(DISP==='anillo'?RH+58:RH-4,r.th),p=campo(p0.x,p0.y),ap=foco!=null?HOJAS[foco].b!==b&&!HOJAS[foco].sec.includes(b):fil?![...fil].some(i=>HOJAS[i].b===b):false;
    s.textSize(23);s.textStyle(s.BOLD);s.stroke(COL.bg);s.strokeWeight(10);s.fill(ap?COL.t2:COL.ink);s.text(r.l[0],p.x,p.y-12);s.text(r.l[1],p.x,p.y+12);
-   s.noStroke();s.fill(COL[r.id]);s.rect(p.x-22,p.y+28,44,5,3);s.textStyle(s.NORMAL)});
+   s.noStroke();s.fill(COL[r.id]);if(!DIB)s.rect(p.x-22,p.y+28,44,5,3);s.textStyle(s.NORMAL)});
   // proyectos y etiquetas
   HOJAS.forEach(h=>{if(creciendo&&h.llega>G)return;nodo(h,foco,fil)});
   if(foco!=null)rotulo(HOJAS[foco]);
@@ -284,29 +358,30 @@ new p5(s=>{
   ms+=performance.now()-t0;nf++;
   if(!sigue())s.noLoop();
  };
- function nodo(h,foco,fil){
+ function nodo(h0,foco,fil){
+  let h=h0;let giro=0;if(DIB){PULSO=h0.i+1;const q=campo(h0.x,h0.y);giro=q.a+.025*Math.sin(TM*.6+h0.i*1.3);h={...h0,x:q.x,y:q.y}}
   const p=h.p,ctx=s.drawingContext,apag=fil?!fil.has(h.i):foco!=null&&foco!==h.i&&!rel(foco).includes(h.i);
-  s.push();ctx.globalAlpha=apag?.28:1;
+  s.push();ctx.globalAlpha=apag?.28:1;if(giro){ctx.translate(h.x,h.y);ctx.rotate(giro);ctx.translate(-h.x,-h.y)} // la foto gira con su forma
   const f=FORMA(p),ki=f==='rombo'?1.2:1;
   ctx.fillStyle=COL.bg;ctx.beginPath();silueta(ctx,h.x,h.y,h.RN+5,f);ctx.fill();
-  ctx.strokeStyle=COL[RAMAS[h.b].id];ctx.lineWidth=4.5;ctx.lineJoin='round';ctx.beginPath();silueta(ctx,h.x,h.y,h.RN+2.5,f);ctx.stroke();
+  ctx.strokeStyle=COL[RAMAS[h.b].id];ctx.lineWidth=DIB?5:4.5;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();if(DIB)amano(ctx,h.x,h.y,h.RN+2,f,true);else silueta(ctx,h.x,h.y,h.RN+2.5,f);ctx.stroke();
   if(imgs[p.id]){ctx.save();ctx.beginPath();silueta(ctx,h.x,h.y,h.RN,f);ctx.clip();s.image(imgs[p.id],h.x-h.RN*ki,h.y-h.RN*ki,2*h.RN*ki,2*h.RN*ki);ctx.restore()}
-  else{const k=p.id+COL.bg;if(!HON[k])HON[k]=hongo(p.id,COL[RAMAS[h.b].id],COL.sup,256);ctx.save();ctx.beginPath();silueta(ctx,h.x,h.y,h.RN,f);ctx.clip();ctx.drawImage(HON[k],h.x-h.RN*ki,h.y-h.RN*ki,2*h.RN*ki,2*h.RN*ki);ctx.restore()}
+  else{const k=p.id+COL.sup+COL[RAMAS[h.b].id];if(!HON[k])HON[k]=hongo(p.id,COL[RAMAS[h.b].id],COL.sup,256);ctx.save();ctx.beginPath();silueta(ctx,h.x,h.y,h.RN,f);ctx.clip();ctx.drawImage(HON[k],h.x-h.RN*ki,h.y-h.RN*ki,2*h.RN*ki,2*h.RN*ki);ctx.restore()}
   if(foco===h.i){ctx.strokeStyle=COL.ac;ctx.lineWidth=4;ctx.beginPath();silueta(ctx,h.x,h.y,h.RN+10,f);ctx.stroke()}
   ctx.globalAlpha=1;s.pop();
  }
- function rotulo(h){const q=pol(h.R-h.RN-34,h.th);s.textAlign(s.CENTER,s.CENTER);s.textSize(18);s.textStyle(s.BOLD);s.stroke(COL.bg);s.strokeWeight(7);s.fill(COL.ink);s.text(corto(h.p.titulo),q.x,q.y);s.textStyle(s.NORMAL)}
+ function rotulo(h){const q0=pol(h.R-h.RN-34,h.th),q=campo(q0.x,q0.y);s.textAlign(s.CENTER,s.CENTER);s.textSize(18);s.textStyle(s.BOLD);s.stroke(COL.bg);s.strokeWeight(7);s.fill(COL.ink);s.text(corto(h.p.titulo),q.x,q.y);s.textStyle(s.NORMAL)}
  const rel=i=>{const p=HOJAS[i].p,ids=[...(p.deriva_de||[]),...(p.alimenta||[])];return HOJAS.filter(h=>ids.includes(h.p.id)).map(h=>h.i)};
- const traza=(l,c,w)=>{s.noFill();s.stroke(c);s.strokeWeight(w);s.beginShape();l.forEach(p=>s.vertex(p.x,p.y));s.endShape()};
+ const traza=(l,c,w)=>{s.noFill();s.stroke(c);s.strokeWeight(w);s.beginShape();l.forEach(p0=>{const p=campo(p0.x,p0.y);s.vertex(p.x,p.y)});s.endShape()};
  function resalta(i){
   const h=HOJAS[i],r=RAMAS[h.b],c=COL[r.id];
   h.hilos.forEach(t=>traza(t.linea,COL[RAMAS[t.k].id],3));
   traza(r.linea,c,7);if(h.padre)traza(h.padre.linea,c,5);traza(h.linea,c,4);
   const ctx=s.drawingContext;ctx.setLineDash([7,6]);
-  rel(i).forEach(j=>{const b=HOJAS[j];s.noFill();s.stroke(COL.ac);s.strokeWeight(2.5);s.bezier(h.x,h.y,h.x*.45,h.y*.45,b.x*.45,b.y*.45,b.x,b.y)});ctx.setLineDash([]);
+  const a=campo(h.x,h.y);rel(i).forEach(j=>{const b=campo(HOJAS[j].x,HOJAS[j].y);s.noFill();s.stroke(COL.ac);s.strokeWeight(2.5);s.bezier(a.x,a.y,a.x*.45,a.y*.45,b.x*.45,b.y*.45,b.x,b.y)});ctx.setLineDash([]);
  }
- const bajo=()=>{const x=(s.mouseX-W/2)/K,y=(s.mouseY-W/2)/K;const h=HOJAS.find(h=>Math.hypot(h.x-x,h.y-y)<h.RN+8);return h?h.i:null};
- const dentro=()=>s.mouseX>=0&&s.mouseY>=0&&s.mouseX<=W&&s.mouseY<=W;
+ const bajo=()=>{const x=(s.mouseX-CW/2)/K,y=(s.mouseY-W/2)/K;const h=HOJAS.find(h=>{const q=campo(h.x,h.y);return Math.hypot(q.x-x,q.y-y)<h.RN+8});return h?h.i:null};
+ const dentro=()=>s.mouseX>=0&&s.mouseY>=0&&s.mouseX<=CW&&s.mouseY<=W;
  s.mouseMoved=()=>{if(!HOJAS.length||!dentro())return;const b=bajo();$('lienzo').classList.toggle('mano',b!=null);if(b!==hov){hov=b;panel(hov??sel);s.redraw()}};
  const INCR=document.documentElement.classList.contains('incr');
  s.mousePressed=()=>{if(!dentro()||(s.mouseButton&&s.mouseButton!==s.LEFT))return;const b=bajo();if(b==null&&sel==null)return;sel=b;panel(sel);s.redraw();
@@ -318,7 +393,10 @@ new p5(s=>{
   if(m.tipo==='resaltar'){FILTRO=m.ids&&m.ids.length?new Set(HOJAS.filter(h=>m.ids.includes(h.p.id)).map(h=>h.i)):null;sel=null;hov=null;panel(null);s.redraw()}
   if(m.tipo==='mueve'){prm.mueve=!!m.v;window.__bucle&&window.__bucle()}
   if(m.tipo==='abrir'){const h=HOJAS.find(h=>h.p.id===m.id);if(h)window.__elegir(h.i)}});
- window.__medida=()=>nf?ms/nf:0;
+ window.__medida=()=>nf?ms/nf:0;window.__tiempo=t=>{TM=t;s.redraw()};
+ // comprobación: giro de cada proyecto en grados y hueco mínimo entre dos círculos vecinos durante un tiempo dado
+ window.__giros=t=>{TM=t;return HOJAS.map(h=>+(campo(h.x,h.y).a*180/Math.PI).toFixed(1))};
+ window.__hueco=(t0,t1)=>{let m=[1e9],mx=0;const g=TM;for(TM=t0;TM<t1;TM+=.5){const q=HOJAS.map(h=>campo(h.x,h.y));q.forEach((a,i)=>{mx=Math.max(mx,Math.abs(a.a));for(let j=0;j<i;j++){const d=Math.hypot(a.x-q[j].x,a.y-q[j].y)-HOJAS[i].RN-HOJAS[j].RN;if(d<m[0])m=[+d.toFixed(1),HOJAS[i].p.id,HOJAS[j].p.id]}})}TM=g;return {m,max:mx*180/Math.PI}};
  window.__regen=()=>{try{localStorage.setItem('micelio-prm2',JSON.stringify(prm))}catch(e){}nuevo(!RM);medir()};
 });
 

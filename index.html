@@ -13,6 +13,9 @@
 --bg:light-dark(#fbfcfb,#0f1915);--ink:light-dark(#14211c,#e6eee9);--t2:light-dark(#56635d,#a8b8b0);--line:light-dark(#dee4e0,#26352e);
 --sup:light-dark(#f0f4f1,#16231e);--acento:light-dark(#7da51c,#c6e65a);--noche:#0f1915;--noche2:#16231e;
 --fab:light-dark(#257de0,#338ced);--mat:light-dark(#f2a600,#d28e05);--fut:light-dark(#00b894,#00a888);--com:light-dark(#f47230,#e76624);
+/* portada y cabecera: fondo (noche), textos de más a menos fuerte (p0–p5), acento relleno (lima) y texto encima (sobre) */
+--p0:#fff;--p1:#e6eee9;--p2:#cfe0d6;--p3:#b9cbc1;--p4:#a8b8b0;--p5:#7d8c85;--lima:#c6e65a;--sobre:#14211c;--velo:#080e0c;
+--h-fab:var(--fab);--h-mat:var(--mat);--h-fut:var(--fut);--h-com:var(--com);
 --cab:56px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--cab)}
@@ -25,40 +28,44 @@ button{font:inherit;color:inherit}
 
 /* cabecera fija, mínima */
 .cab{position:fixed;inset:0 0 auto;z-index:20;height:var(--cab);display:flex;align-items:center;gap:18px;padding:0 max(3vw,14px);
- color:#e6eee9;background:rgb(15 25 21/.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgb(255 255 255/.06)}
+ color:var(--p1);background:color-mix(in srgb,var(--noche) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--p0) 6%,transparent)}
 .cab b{font-size:16px;letter-spacing:.01em;margin-right:auto;white-space:nowrap}
 .cab nav{display:flex;gap:18px}
-.cab nav a{text-decoration:none;color:#b9cbc1;font-size:15px;padding:10px 0}
-.cab nav a[aria-current=true]{color:#fff;box-shadow:inset 0 -2px 0 var(--acento)}
-.peq{display:flex;gap:2px;border:1px solid rgb(255 255 255/.18);border-radius:6px;overflow:hidden}
-.peq button{background:none;border:0;color:#b9cbc1;min-width:40px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600}
-.peq button[aria-pressed=true]{background:#c6e65a;color:#14211c}
-#mueve{background:none;border:1px solid rgb(255 255 255/.18);border-radius:6px;color:#b9cbc1;min-height:38px;min-width:42px;padding:0 10px;cursor:pointer;font-size:16px;line-height:1}
+.cab nav a{text-decoration:none;color:var(--p3);font-size:15px;padding:10px 0}
+.cab nav a[aria-current=true]{color:var(--p0);box-shadow:inset 0 -2px 0 var(--lima)}
+.peq{display:flex;gap:2px;border:1px solid color-mix(in srgb,var(--p0) 18%,transparent);border-radius:6px;overflow:hidden}
+.peq button{background:none;border:0;color:var(--p3);min-width:40px;min-height:36px;cursor:pointer;font-size:14px;font-weight:600}
+.peq button[aria-pressed=true]{background:var(--lima);color:var(--sobre)}
+#mueve{background:none;border:1px solid color-mix(in srgb,var(--p0) 18%,transparent);border-radius:6px;color:var(--p3);min-height:38px;min-width:42px;padding:0 10px;cursor:pointer;font-size:16px;line-height:1}
 @media(max-width:700px){.cab nav{display:none}.cab{gap:10px}}
 
 /* portada: una pantalla con el título; al bajar aparece el mapa */
-.relato{background:var(--noche);color:#e6eee9;position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+.relato{background:var(--noche);color:var(--p1);position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+/* la flor de proyectos (filotaxis) detrás del texto, a la derecha; en pantallas estrechas no sale: molestaba al texto (usuario 2026-12-22) */
+#flor{position:absolute;inset:0 0 0 auto;width:min(70vw,1240px);height:100%;pointer-events:none;z-index:0}
+@media(max-width:1180px){#flor{display:none}}
+@media(min-width:1181px) and (max-width:1600px){.paso .leyh{max-width:38vw}}
 .pasos{grid-area:1/1;position:relative;z-index:1;padding:0 max(5vw,18px);pointer-events:none}
 .paso{min-height:calc(100vh - var(--cab));min-height:calc(100svh - var(--cab));display:flex;flex-direction:column;justify-content:center;max-width:min(780px,92vw);pointer-events:auto}
 .paso .lead{max-width:46ch}
 .paso .caja{animation:sube .9s cubic-bezier(.3,.7,.2,1) both}
 @keyframes sube{from{opacity:0;transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){.paso .caja{animation:none}}
-.kick{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#a8b8b0;margin:0 0 14px}
+.kick{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--p4);margin:0 0 14px}
 h1{font-size:clamp(48px,7.4vw,132px);line-height:.95;letter-spacing:-.035em;font-weight:800;margin:0 0 26px}
-h1 em{white-space:nowrap;font-style:normal;background:linear-gradient(transparent 78%,#c6e65a 78%,#c6e65a 90%,transparent 90%)}
-.leyh{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:#e6eee9;margin:0 0 30px}.leyh span{display:inline-flex;gap:8px;align-items:center}.leyh i{width:22px;height:6px;border-radius:3px}
-.lead{font-size:clamp(18px,1.5vw,22px);color:#cfe0d6;max-width:34ch;margin:0 0 28px}
+h1 em{white-space:nowrap;font-style:normal;background:linear-gradient(transparent 78%,var(--lima) 78%,var(--lima) 90%,transparent 90%)}
+.leyh{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--p1);margin:0 0 30px}.leyh span{display:inline-flex;gap:8px;align-items:center}.leyh i{width:22px;height:6px;border-radius:3px}
+.lead{font-size:clamp(18px,1.5vw,22px);color:var(--p2);max-width:34ch;margin:0 0 28px}
 .paso h2{font-size:clamp(30px,3.4vw,50px);line-height:1;letter-spacing:-.025em;margin:0 0 18px;font-weight:780}
-.paso p{color:#cfe0d6;font-size:19px;margin:0 0 18px}
-.num{font-size:14px;color:#a8b8b0;margin:0 0 14px}
-.num strong{color:#fff;font-size:15px}
+.paso p{color:var(--p2);font-size:19px;margin:0 0 18px}
+.num{font-size:14px;color:var(--p4);margin:0 0 14px}
+.num strong{color:var(--p0);font-size:15px}
 .tira{display:flex;gap:8px;flex-wrap:wrap}
-.tira button{all:unset;cursor:pointer;width:54px;height:54px;border-radius:50%;background:#16231e center/cover;box-shadow:0 0 0 3px var(--c,#2f5a48)}
-.tira button:focus-visible{outline:3px solid #c6e65a;outline-offset:4px}
-.baja{display:inline-flex;gap:10px;align-items:center;color:#e6eee9;text-decoration:none;border:1px solid rgb(255 255 255/.25);border-radius:30px;padding:10px 18px;font-size:16px}
-.baja:hover{border-color:#c6e65a}
-.marca{position:absolute;left:max(5vw,18px);bottom:28px;font-size:13px;color:#7d8c85;z-index:2}
+.tira button{all:unset;cursor:pointer;width:54px;height:54px;border-radius:50%;background:var(--noche2) center/cover;box-shadow:0 0 0 3px var(--c,var(--p5))}
+.tira button:focus-visible{outline:3px solid var(--lima);outline-offset:4px}
+.baja{display:inline-flex;gap:10px;align-items:center;color:var(--p1);text-decoration:none;border:1px solid color-mix(in srgb,var(--p0) 25%,transparent);border-radius:30px;padding:10px 18px;font-size:16px}
+.baja:hover{border-color:var(--lima)}
+.marca{position:absolute;left:max(5vw,18px);bottom:28px;font-size:13px;color:var(--p5);z-index:2}
 @media(max-width:820px){
  .paso{max-width:none}
  h1{font-size:48px}}
@@ -76,10 +83,12 @@ h1 em{white-space:nowrap;font-style:normal;background:linear-gradient(transparen
 .desl input::-moz-range-thumb{width:33%;height:44px;opacity:0;border:0}
 .desl .via{position:absolute;inset:6px 0 auto;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--sup);display:grid;grid-template-columns:repeat(3,1fr);pointer-events:none}
 .desl .via b{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--t2);position:relative;z-index:1;transition:color .3s}
-.desl .via b.on{color:#14211c}
-.desl .pomo{position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.33% - 6px);border-radius:20px;background:#c6e65a;transform:translateX(calc(var(--i) * (100% + 6px)));transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.desl .via b.on{color:var(--sobre)}
+.desl .pomo{position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.33% - 6px);border-radius:20px;background:var(--lima);transform:translateX(calc(var(--i) * (100% + 6px)));transition:transform .45s cubic-bezier(.3,.7,.2,1)}
 .desl input:focus-visible+.via{outline:3px solid var(--acento);outline-offset:3px}
 .vistas{position:relative;max-width:1500px;margin:0 auto;height:calc(100vh - var(--cab) - 130px);min-height:520px}
+/* la cabecera de la sección puede ocupar una o dos filas: la vista toma el alto que queda (cabe en una pantalla) */
+@media(min-width:821px){.explorar{display:flex;flex-direction:column;height:calc(100vh - var(--cab));min-height:600px;box-sizing:border-box}.exhead{width:100%}.vistas{flex:1;height:auto;min-height:420px;width:100%}}
 .vista{position:absolute;inset:0;transition:opacity .45s,transform .45s;opacity:0;transform:scale(.985);pointer-events:none;visibility:hidden}
 .vista.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 .vista iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
@@ -112,13 +121,15 @@ h1 em{white-space:nowrap;font-style:normal;background:linear-gradient(transparen
 .claves span{display:inline-flex;gap:6px;align-items:center}.claves i{width:22px;height:8px;border-radius:4px;display:inline-block}
 .contacto{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .contacto a,.contacto span{border:1px solid var(--line);border-radius:30px;padding:10px 18px;text-decoration:none;font-size:16px}
+.contacto .lk1{background:var(--lima);border-color:var(--lima);color:var(--sobre);font-weight:600}.contacto .lk1 span{all:unset}.contacto .lk1 .oc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.cab .lk{display:none}}
 .pend{border-style:dashed!important;color:var(--t2)}
 footer{border-top:1px solid var(--line);padding:22px max(5vw,18px) 50px;font-size:14px;color:var(--t2)}
 footer p{max-width:90ch;margin:0 0 6px}
 
 /* galería: retícula con filtros */
 #gal{height:100%;overflow:auto;padding:2px 6px 30px 2px}
-.filtros{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.filtros{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0 10px;border-bottom:1px solid var(--line);box-shadow:0 -14px 0 var(--bg)}
 .fr{display:flex;flex-wrap:wrap;gap:8px 26px}
 .fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fg>span{font-size:13px;color:var(--t2);margin-right:2px}
@@ -139,17 +150,23 @@ footer p{max-width:90ch;margin:0 0 6px}
 .tar .etq{align-self:flex-start;margin:2px 0 -2px}
 /* ventana de proyecto */
 dialog#ficha{border:0;padding:0;width:min(1180px,96vw);max-height:92vh;border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
-dialog#ficha::backdrop{background:rgb(8 14 12/.72);backdrop-filter:blur(3px)}
+dialog#ficha::backdrop{background:color-mix(in srgb,var(--velo) 72%,transparent);backdrop-filter:blur(3px)}
 dialog#ficha[open]{animation:entra .35s cubic-bezier(.3,.7,.2,1)}
 @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}}
 .fi{display:grid;grid-template-columns:minmax(0,1fr);max-height:92vh;overflow:auto;position:relative}
 @media(min-width:900px){.fi{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);overflow:hidden;height:min(760px,92vh)}.gal2,.txt{overflow:auto}}
 .gal2{background:var(--sup);display:flex;flex-direction:column}
 .gal2 figure{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
-.gal2 img{width:100%;height:100%;max-height:70vh;object-fit:contain;display:block}
+.gal2 img,.gal2 video{width:100%;height:100%;max-height:70vh;object-fit:contain;display:block}
+@media(max-width:899px){.gal2{padding-top:66px}}
+.gal2{position:relative}.amp{display:none}
+@media(min-width:900px){.amp{all:unset;cursor:pointer;position:absolute;z-index:2;top:12px;left:12px;min-height:40px;padding:0 16px;border-radius:20px;background:var(--bg);border:1px solid var(--line);font-size:14px;display:flex;align-items:center}
+.amp:hover{text-decoration:underline;text-underline-offset:3px}.amp:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+#ficha.grande{width:min(1500px,96vw);max-width:none}#ficha.grande .fi{grid-template-columns:1fr;height:92vh}#ficha.grande .txt{display:none}#ficha.grande .gal2 figure{padding-top:62px}#ficha.grande .gal2 img,#ficha.grande .gal2 video{max-height:none;min-height:0;flex:1}}
 .gal2 figcaption{font-size:12px;color:var(--t2);padding:6px 14px}
 .mini{display:flex;gap:6px;padding:8px 12px 12px;overflow-x:auto}
 .mini button{all:unset;cursor:pointer;flex:none;width:64px;height:48px;border-radius:4px;background:var(--bg) center/cover;opacity:.55}
+.mini button.vid{display:grid;place-items:center}.mini button.vid::after{content:"";width:22px;height:22px;border-radius:50%;background:rgba(10,20,16,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 7l6 4-6 4z' fill='%23fff'/%3E%3C/svg%3E") center/cover}
 .mini button[aria-current=true]{opacity:1;outline:2px solid var(--acento);outline-offset:2px}
 .mini button:focus-visible{outline:3px solid var(--acento)}
 .txt{padding:26px 28px 30px}
@@ -162,7 +179,13 @@ dialog#ficha[open]{animation:entra .35s cubic-bezier(.3,.7,.2,1)}
 .txt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px;margin:0 0 18px}
 .txt dt{color:var(--t2)}.txt dd{margin:0}
 .txt p.r{font-size:16.5px;line-height:1.6}
+.txt .prt{font-size:17px;margin:20px 0 8px}.txt .pr{margin:0 0 18px;padding-left:22px;font-size:15.5px;line-height:1.5}.txt .pr li{margin:0 0 8px}.txt .pr li::marker{color:var(--t2)}
 .txt .con button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:2px;text-underline-offset:3px;margin-right:12px}
+.txt .enl{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.txt .enl a{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--lima);color:var(--sobre);font-weight:600;font-size:15.5px;text-decoration:none}
+.txt .enl a:hover{text-decoration:underline;text-underline-offset:3px}
+.txt .enl a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.oc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fnav{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:3}
 .redo{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:17px;line-height:1}
 .redo:hover{border-color:var(--ink)}
@@ -173,13 +196,14 @@ dialog#ficha[open]{animation:entra .35s cubic-bezier(.3,.7,.2,1)}
 <a class="salto" href="#proyectos" data-t="saltar">Saltar a los proyectos</a>
 <header class="cab">
  <b>Jordi Ardanuy</b>
- <nav aria-label="Secciones"><a href="#inicio" data-t="n_rec">Inicio</a><a href="#proyectos" data-t="n_pro">Proyectos</a><a href="#cv" data-t="n_cv">CV</a></nav>
+ <nav aria-label="Secciones"><a href="#inicio" data-t="n_rec">Inicio</a><a href="#proyectos" data-t="n_pro">Proyectos</a><a href="#cv" data-t="n_cv">CV</a><a class="lk" href="https://www.linkedin.com/in/jordi-ardanuy" target="_blank" rel="noopener me">LinkedIn<span class="oc" data-t="nueva"></span></a></nav>
  <button id="mueve" aria-pressed="false" aria-label="Pausar movimiento" title="Pausar movimiento"><span aria-hidden="true">⏸︎</span></button>
  <div class="peq" role="group" aria-label="Idioma · Language · Idioma"><button data-l="es">ES</button><button data-l="en">EN</button><button data-l="ca">CA</button></div>
 </header>
 
 <main>
 <div class="relato" id="inicio">
+ <canvas id="flor" aria-hidden="true"></canvas>
  <div class="pasos" id="pasos"></div>
  <p class="marca" data-t="marca">Textos provisionales · versión de trabajo</p>
 </div>
@@ -206,19 +230,20 @@ dialog#ficha[open]{animation:entra .35s cubic-bezier(.3,.7,.2,1)}
  <div class="eje" id="eje"></div>
  <div class="anos" id="anos"></div>
  <div class="contacto">
+  <a class="lk1" href="https://www.linkedin.com/in/jordi-ardanuy" target="_blank" rel="noopener me"><span data-t="cv_con">Hablemos en LinkedIn</span> <span aria-hidden="true">↗</span><span class="oc" data-t="nueva"></span></a>
   <span class="pend" data-t="cv_pdf">CV en PDF por audiencia · en preparación</span>
-  <span class="pend" data-t="cv_con">Contacto · por decidir</span>
  </div>
 </section>
 </main>
 <dialog id="ficha" aria-labelledby="f-t"><div class="fi">
- <div class="gal2"><figure><img id="f-img" alt=""><figcaption id="f-cap"></figcaption></figure><div class="mini" id="f-mini"></div></div>
+ <div class="gal2"><button id="f-amp" class="amp" aria-pressed="false"></button><figure><img id="f-img" alt=""><video id="f-vid" muted loop playsinline controls preload="none" style="display:none"></video><figcaption id="f-cap"></figcaption></figure><div class="mini" id="f-mini"></div></div>
  <div class="txt" id="f-txt"></div>
  <div class="fnav"><button id="f-ant" class="redo">←</button><button id="f-sig" class="redo">→</button><button id="f-x" class="redo">×</button></div>
 </div></dialog>
 <footer><p data-t="pie">Hecho a mano con HTML, sin seguimiento ni cookies. El micelio usa p5.js y d3 desde cdnjs; sin fuentes externas. Lo marcado como especulativo o «IA» no es obra construida.</p><p id="eco"></p></footer>
 
 <script src="lentes/micelio/hongo.js"></script>
+<script src="flor.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -239,11 +264,13 @@ const T={
  v0:{es:'Micelio',en:'Mycelium',ca:'Miceli'},v1:{es:'Matriz',en:'Matrix',ca:'Matriu'},v2:{es:'Galería',en:'Gallery',ca:'Galeria'},
  todo:{es:'Todo',en:'All',ca:'Tot'},area:{es:'Diseño',en:'Design',ca:'Disseny'},escala:{es:'Escala',en:'Scale',ca:'Escala'},manera:{es:'Manera',en:'Mode',ca:'Manera'},
  cerrar:{es:'Cerrar',en:'Close',ca:'Tanca'},ant:{es:'Proyecto anterior',en:'Previous project',ca:'Projecte anterior'},sig:{es:'Proyecto siguiente',en:'Next project',ca:'Projecte següent'},
+ nueva:{es:'se abre en otra pestaña',en:'opens in a new tab',ca:'s’obre en una altra pestanya'},
+ proceso:{es:'El proceso',en:'The process',ca:'El procés'},ampliar:{es:'Ampliar imagen',en:'Enlarge image',ca:'Amplia la imatge'},reducir:{es:'Volver al texto',en:'Back to text',ca:'Torna al text'},
  conecta:{es:'Conecta con',en:'Connects with',ca:'Connecta amb'},sinimg:{es:'Aún sin imagen: dibujo generado a partir del proyecto.',en:'No image yet: drawing generated from the project.',ca:'Encara sense imatge: dibuix generat a partir del projecte.'},
  horiz:{es:'Horizonte',en:'Horizon',ca:'Horitzó'},
  cv_p:{es:'Dónde he trabajado, enseñado y aprendido. Cada barra es una etapa; los proyectos cuelgan de ellas.',en:'Where I have worked, taught and learned. Each bar is a stage; the projects hang from them.',ca:'On he treballat, ensenyat i après. Cada barra és una etapa; els projectes en pengen.'},
  cv_pdf:{es:'CV en PDF por audiencia · en preparación',en:'CV as PDF by audience · in preparation',ca:'CV en PDF per audiència · en preparació'},
- cv_con:{es:'Contacto · por decidir',en:'Contact · to be decided',ca:'Contacte · per decidir'},
+ cv_con:{es:'Hablemos en LinkedIn',en:'Let’s talk on LinkedIn',ca:'Parlem a LinkedIn'},
  pie:{es:'HTML propio, sin compilación, sin seguimiento ni cookies. El micelio usa p5.js y d3 desde cdnjs; sin fuentes externas. Lo marcado como especulativo o «IA» no es obra construida.',en:'Custom HTML, no build step, no tracking or cookies. The mycelium uses p5.js and d3 from cdnjs; no external fonts. Anything marked speculative or “AI” is not built work.',ca:'HTML propi, sense compilació, sense seguiment ni galetes. El miceli fa servir p5.js i d3 des de cdnjs; sense fonts externes. El que està marcat com a especulatiu o «IA» no és obra construïda.'},
  proyectos:{es:'proyectos',en:'projects',ca:'projectes'},resumen:{es:'Resumen',en:'Summary',ca:'Resum'},
  baja:{es:'Ver el recorrido',en:'See the journey',ca:'Veure el recorregut'},explora:{es:'Explorar los proyectos',en:'Explore the projects',ca:'Explorar els projectes'},
@@ -293,7 +320,7 @@ const PASOS=[
 const RAMAS=[{id:'mat',nombre:{es:'Diseño de producto',en:'Product design',ca:'Disseny de producte'},n:{es:'de producto',en:'product',ca:'de producte'},temas:['producto-ecodiseno','arte-escultura']},
  {id:'fab',nombre:{es:'Diseño computacional',en:'Computational design',ca:'Disseny computacional'},n:{es:'computacional',en:'computational',ca:'computacional'},temas:['fabricacion-digital','modelado-computacional']},
  {id:'fut',nombre:{es:'Diseño regenerativo',en:'Regenerative design',ca:'Disseny regeneratiu'},n:{es:'regenerativo',en:'regenerative',ca:'regeneratiu'},temas:['sistemas-futuros-regenerativo','economia-circular']},
- {id:'com',nombre:{es:'Diseño participativo',en:'Participatory design',ca:'Disseny participatiu'},n:{es:'participativo',en:'participatory',ca:'participatiu'},temas:['cocreacion-comunidad','emprender-conectar']}];
+ {id:'com',nombre:{es:'Diseño participativo',en:'Participatory design',ca:'Disseny participatiu'},n:{es:'participativo',en:'participatory',ca:'participatiu'},temas:['cocreacion-comunidad']}];
 const rama=p=>RAMAS.find(r=>r.temas.includes((p.temas||[])[0]))||RAMAS[0];
 const IMG=new Set();let P=[],E=[],V={};
 
@@ -302,7 +329,7 @@ const enviar=(fr,m)=>{try{fr.contentWindow.postMessage(m,location.origin)}catch(
 
 function pintaPasos(){
  const s=PASOS[0];
- $('pasos').innerHTML=`<section class="paso" id="p0"><div class="caja"><h1>${s.h[L]}</h1><p class="lead">${s.p[L]}</p><p class="leyh"><b>${t('area')}</b>${RAMAS.map(r=>`<span><i style="background:var(--${r.id})"></i>${esc(tx(r.n))}</span>`).join('')}</p><a class="baja" href="#proyectos">${t('explora')} ↓</a></div></section>`;
+ $('pasos').innerHTML=`<section class="paso" id="p0"><div class="caja"><h1>${s.h[L]}</h1><p class="lead">${s.p[L]}</p><p class="leyh"><b>${t('area')}</b>${RAMAS.map(r=>`<span><i style="background:var(--h-${r.id})"></i>${esc(tx(r.n))}</span>`).join('')}</p><a class="baja" href="#proyectos">${t('explora')} ↓</a></div></section>`;
 }
 
 // movimiento: se pausa con el botón o cuando cada micelio no está a la vista
@@ -310,12 +337,13 @@ let pausa=RM;try{pausa=RM||localStorage.getItem('pf-pausa')==='1'}catch(e){}
 const visto={explorar:false};
 function mueve(){
  enviar($('m-explorar'),{tipo:'mueve',v:!pausa&&visto.explorar&&vista===0});
+ if(window.Flor)Flor.pausa(pausa);
  const b=$('mueve'),et=t(pausa?'seguir':'pausar');b.setAttribute('aria-pressed',pausa);b.setAttribute('aria-label',et);b.title=et;b.querySelector('span').textContent=pausa?'▶\uFE0E':'⏸\uFE0E';
 }
 if(RM)$('mueve').hidden=true;
 $('mueve').onclick=()=>{pausa=!pausa;try{localStorage.setItem('pf-pausa',pausa?'1':'0')}catch(e){}mueve()};
 new IntersectionObserver(es=>{visto.explorar=es[0].isIntersecting;
- if(visto.explorar&&!$('m-explorar').src){$('m-explorar').src=LENTES+'micelio/?modo=explorar';$('r-explorar').src=LENTES+'rejilla/?modo=explorar'}
+ if(visto.explorar&&!$('m-explorar').src){$('m-explorar').src=LENTES+'micelio/?modo=explorar&estilo=dibujo';$('r-explorar').src=LENTES+'rejilla/?modo=explorar'}
  mueve()},{rootMargin:'200px'}).observe($('proyectos'));
 ['m-explorar'].forEach(id=>$(id).addEventListener('load',()=>setTimeout(mueve,300)));
 
@@ -333,13 +361,13 @@ $('vista').addEventListener('input',e=>ponVista(+e.target.value,true));
 document.querySelectorAll('.via b').forEach((b,j)=>{b.style.pointerEvents='auto';b.style.cursor='pointer';b.onclick=()=>ponVista(j,true)});
 function abrir(id){
  ponVista(0);document.getElementById('proyectos').scrollIntoView({behavior:RM?'auto':'smooth'});
- const fr=$('m-explorar');if(!fr.src){fr.src=LENTES+'micelio/?modo=explorar';$('r-explorar').src=LENTES+'rejilla/?modo=explorar'}
+ const fr=$('m-explorar');if(!fr.src){fr.src=LENTES+'micelio/?modo=explorar&estilo=dibujo';$('r-explorar').src=LENTES+'rejilla/?modo=explorar'}
  const ir=()=>enviar(fr,{tipo:'abrir',id});setTimeout(ir,900);setTimeout(ir,3000);
 }
 
 // imagen de reserva: el mismo dibujo de hifas que usan las lentes
 const HON={};const color=v=>{const c=document.createElement('i');c.style.color=`var(--${v})`;document.body.append(c);const r=getComputedStyle(c).color;c.remove();return r};
-function reserva(p){if(!window.hongo)return '';const k=p.id;if(!HON[k])HON[k]=hongo(p.id,color(rama(p).id),color('sup'),900).toDataURL('image/webp',.9);return HON[k]}
+function reserva(p){if(!window.hongo)return '';const c=color(rama(p).id),f=color('sup'),k=p.id+c+f;if(!HON[k])HON[k]=hongo(p.id,c,f,900).toDataURL('image/webp',.9);return HON[k]}
 // galería: retícula con imagen grande y filtros (área, escala, manera de trabajar)
 const ESC3=[{id:'producto',n:{es:'Producto',en:'Product',ca:'Producte'},e:PROD},{id:'espacio',n:{es:'Espacio',en:'Space',ca:'Espai'},e:['espacio-comunidad']},{id:'sistema',n:{es:'Sistema',en:'System',ca:'Sistema'},e:SIS}];
 const MAN3=[{id:'disenar',f:'circulo',n:{es:'Diseñar',en:'Design',ca:'Dissenyar'},m:['disenar','modelar','fabricar']},{id:'investigar',f:'cuadrado',n:{es:'Investigar',en:'Research',ca:'Investigar'},m:['investigar']},{id:'facilitar',f:'rombo',n:{es:'Facilitar',en:'Facilitate',ca:'Facilitar'},m:FAC}];
@@ -374,26 +402,40 @@ function ficha(id,origen){
   <div class="ar">${ar.map(r=>`<span><i style="background:var(--${r.id})"></i>${esc(tx(r.nombre))}</span>`).join('')}</div>
   <dl><dt>${t('escala')}</dt><dd>${esc(vv('escala',p.escala))}</dd><dt>${t('manera')}</dt><dd>${(p.modo||[]).map(m=>esc(vv('modo',m))).join(', ')}</dd><dt>${t('horiz')}</dt><dd>${esc(vv('horizonte',p.horizonte))}</dd></dl>
   ${p.resumen?`<p class="r">${esc(tx(p.resumen))}</p>`:''}
+  ${(p.proceso||[]).length?`<h3 class="prt">${t('proceso')}</h3><ol class="pr">${p.proceso.map(x=>{const s=tx(x),i=s.indexOf('. ');return `<li><b>${esc(s.slice(0,i+1))}</b> ${esc(s.slice(i+2))}</li>`}).join('')}</ol>`:''}
+  ${(p.enlaces||[]).length?`<p class="enl">${p.enlaces.map(e=>`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(tx(e.texto))} <span aria-hidden="true">↗</span><span class="oc"> (${t('nueva')})</span></a>`).join('')}</p>`:''}
   ${rel.length?`<p class="con">${t('conecta')}: ${rel.map(r=>`<button data-id="${r.id}">${esc(tx(r.titulo))}</button>`).join('')}</p>`:''}`;
  $('f-txt').querySelectorAll('.con button').forEach(b=>b.onclick=()=>ficha(b.dataset.id));
  imagenes(p);
- const d=$('ficha');if(!d.open)d.showModal();$('f-x').focus();
+ const d=$('ficha');if(!d.open){grande(false);d.showModal()};$('f-x').focus();
+}
+function video(m){  // animación: se reproduce sola salvo con movimiento reducido; siempre con controles
+ const v=$('f-vid'),src=m&&m.video?'medios/'+m.video:'';
+ $('f-img').style.display=src?'none':'';v.style.display=src?'':'none';
+ if(!src){v.pause();v.removeAttribute('src');v.load();return}
+ v.poster='medios/'+m.archivo;v.src=src;v.setAttribute('aria-label',m.nota||'');
+ if(!RM)v.play().catch(()=>{});
 }
 function imagenes(p){
- const ms=(p.medios||[]);
+ const ms=(p.medios||[]);video(ms[fImg]);
  if(!ms.length){$('f-img').src=IMG.has(p.id)?`${LENTES}micelio/img/${p.id}-g.webp`:reserva(p);$('f-img').alt=IMG.has(p.id)?tx(p.titulo):'';$('f-cap').textContent=IMG.has(p.id)?'':t('sinimg');$('f-mini').innerHTML='';return}
  const m=ms[fImg];$('f-img').src='medios/'+m.archivo;$('f-img').alt=tx(m.alt)||m.nota||`${tx(p.titulo)} · ${t('imagen')} ${fImg+1}/${ms.length}`;
  const ia=/IA/.test(m.nota||'');
  $('f-cap').innerHTML=`${ia?'<span class="ia">IA</span>':''}${esc(m.nota?m.nota+' · ':'')}${esc(m.autor||'')}`;
- $('f-mini').innerHTML=ms.length>1?ms.map((x,i)=>`<button style="background-image:url(medios/${x.archivo})" aria-label="${i+1} / ${ms.length}" aria-current="${i===fImg}" data-i="${i}"></button>`).join(''):'';
+ $('f-mini').innerHTML=ms.length>1?ms.map((x,i)=>`<button${x.video?' class="vid"':''} style="background-image:url(medios/${x.archivo})" aria-label="${x.video?'▶ ':''}${i+1} / ${ms.length}" aria-current="${i===fImg}" data-i="${i}"></button>`).join(''):'';
  $('f-mini').querySelectorAll('button').forEach(b=>b.onclick=()=>{fImg=+b.dataset.i;imagenes(p)});
 }
 const paso=d=>{const o=ordenados(),i=o.findIndex(p=>p.id===fAct);ficha(o[(i+d+o.length)%o.length].id)};
+const grande=g=>{$('ficha').classList.toggle('grande',g);$('f-amp').setAttribute('aria-pressed',g);$('f-amp').textContent=t(g?'reducir':'ampliar')};
+$('f-amp').onclick=()=>grande(!$('ficha').classList.contains('grande'));
 $('f-ant').onclick=()=>paso(-1);$('f-sig').onclick=()=>paso(1);$('f-x').onclick=()=>$('ficha').close();
 $('ficha').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!e.target.closest('.mini'))paso(-1);if(e.key==='ArrowRight'&&!e.target.closest('.mini'))paso(1)});
 $('ficha').addEventListener('click',e=>{if(e.target===$('ficha'))$('ficha').close()});
-$('ficha').addEventListener('close',()=>{fAct=null;if(fVuelta&&fVuelta.isConnected)fVuelta.focus();fVuelta=null});
+$('ficha').addEventListener('close',()=>{video(null);fAct=null;if(fVuelta&&fVuelta.isConnected)fVuelta.focus();fVuelta=null});
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.tipo==='ficha')ficha(m.id)});
+
+// al cambiar los colores (paletas.js, versión de prueba) se rehacen los dibujos que los llevan dentro
+addEventListener('paleta',()=>{if(window.Flor)Flor.color();if(P.length)pintaGaleria()});
 
 // CV: etapas en el tiempo
 function pintaCV(){
@@ -422,11 +464,12 @@ document.querySelectorAll('.peq button').forEach(b=>b.onclick=()=>{L=b.dataset.l
 Promise.all([fetch('datos/portfolio.json').then(r=>r.json()),fetch(LENTES+'micelio/datos.json').then(r=>r.json()).catch(()=>null)]).then(([d,dl])=>{
  V=d.vocabulario||{};
  P=d.fichas.filter(f=>f.tipo==='proyecto');E=d.fichas.filter(f=>f.tipo==='etapa');
+ if(window.Flor&&P.length){Flor.inicia($('flor'),P,p=>rama(p).id);Flor.pausa(pausa)}
  const lp=dl&&(dl.proyectos||dl.fichas)||[];lp.forEach(p=>{if(p.img)IMG.add(p.id)});
  const h=location.hash.slice(1),v=['micelio','matriz','galeria'].indexOf(h);if(v>=0)vista=v;
  textos();
  const ld=document.createElement('script');ld.type='application/ld+json';
- const yo={'@type':'Person','@id':'#jordi','name':'Jordi Ardanuy','jobTitle':'Ingeniero en diseño industrial',knowsAbout:RAMAS.map(r=>r.nombre.es)};
+ const yo={'@type':'Person','@id':'#jordi','name':'Jordi Ardanuy','jobTitle':'Ingeniero en diseño industrial',sameAs:['https://www.linkedin.com/in/jordi-ardanuy'],knowsAbout:RAMAS.map(r=>r.nombre.es)};
  ld.textContent=JSON.stringify({'@context':'https://schema.org','@graph':[yo,...P.map(p=>({'@type':'CreativeWork','name':tx(p.titulo),'description':tx(p.resumen)||undefined,'dateCreated':String(p.inicio),'creator':{'@id':'#jordi'},'image':p.medios&&p.medios[0]?'medios/'+p.medios[0].archivo:undefined}))]});
  document.head.appendChild(ld);
  $('eco').textContent=`${P.length} ${t('proyectos')} · ${E.length} ${t('etapas')} · ${d.generado||''}`;
